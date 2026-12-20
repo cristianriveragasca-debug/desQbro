@@ -97,13 +97,6 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
             <div style={{ marginTop: 8, background: "#5B1542", color: "#FFCE00", borderRadius: 999, padding: "0.2rem 0.75rem", fontSize: "0.78rem", fontWeight: 700, display: "inline-block" }}>
               {age.years} años · {programNames || "Sin programa"}
             </div>
-            <div className="bru-slogan" style={{ marginTop: 14, fontWeight: 900, lineHeight: 1.05, textTransform: "uppercase", letterSpacing: "0.01em" }}>
-              Jugar
-              <br />
-              Aprender
-              <br />
-              <span style={{ color: "#fff" }}>Transformar</span>
-            </div>
           </div>
           <div aria-hidden className="bru-poster">
             {/* eslint-disable-next-line @next/next/no-img-element */}

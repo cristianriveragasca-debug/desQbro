@@ -170,20 +170,20 @@ a {
 .bru-wrap { max-width: 560px; margin: 0 auto; }
 .bru-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
 .bru-hero { padding: 1.1rem 0.9rem 1.1rem 1.2rem; }
-.bru-hero-row { display: flex; align-items: center; min-height: 170px; }
+.bru-hero-row { display: flex; align-items: center; min-height: 200px; }
 .bru-hero-text { width: 60%; }
 .bru-hero .bru-name { font-size: 1.5rem !important; }
 .bru-poster { position: absolute; top: -1.1rem; right: -0.9rem; bottom: -1.1rem; width: 42%; }
 .bru-poster img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; display: block; }
 .bru-poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #FFCE00 0%, rgba(255,206,0,0) 38%); }
-.bru-slogan { font-size: 1.05rem; color: #5B1542; }
 @media (min-width: 900px) {
   .bru-wrap { max-width: 1100px; }
   .bru-tiles { grid-template-columns: repeat(8, 1fr); gap: 14px; }
-  .bru-hero { padding: 2rem 2.5rem 2.2rem; min-height: 240px !important; }
+  .bru-hero { padding: 2rem 2.5rem 2.2rem; }
+  .bru-hero-row { min-height: 300px; }
   .bru-hero-text { width: 52%; }
-  .bru-poster { top: -2rem; right: -2.5rem; bottom: -2.2rem; width: 50%; }
-  .bru-slogan { font-size: 2.2rem !important; }
+  .bru-poster { top: -2rem; right: -2.5rem; bottom: -2.2rem; width: 52%; }
+  .bru-poster img { object-position: 50% 60%; }
   .bru-hero .bru-name { font-size: 3rem !important; }
   .bru-cards { gap: 16px !important; }
   .bru-cards > a { min-height: 120px !important; padding: 1rem 1.1rem !important; }
