@@ -30,7 +30,7 @@ function money(n: number) {
   return n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 }
 
-export async function BrujulaChildView({ clientId, editablePhoto = false }: { clientId: string; editablePhoto?: boolean }) {
+export async function BrujulaChildView({ clientId, editablePhoto = false, only }: { clientId: string; editablePhoto?: boolean; only?: "progreso" | "calendario" | "pagos" }) {
   const client = await prisma.client.findUnique({
     where: { id: clientId },
     include: {
@@ -65,8 +65,11 @@ export async function BrujulaChildView({ clientId, editablePhoto = false }: { cl
     include: { callUps: { where: { clientId } } },
   });
 
+  const show = (k: "progreso" | "calendario" | "pagos") => !only || only === k;
+
   return (
     <div>
+      {!only && (
       <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginTop: 8 }}>
         {editablePhoto ? (
           <PhotoUploader clientId={client.id} name={client.fullName} photo={client.photo?.data} action={uploadClientPhoto} />
@@ -78,8 +81,10 @@ export async function BrujulaChildView({ clientId, editablePhoto = false }: { cl
           <p style={{ color: "#64748b", margin: "4px 0 0" }}>{formatAge(computeAge(client.birthDate))}</p>
         </div>
       </div>
+      )}
 
       {/* Programas y progreso */}
+      {show("progreso") && (<>
       <h2 style={sectionTitle}>Programas y progreso</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {client.subscriptions.map((sub) => {
@@ -184,6 +189,9 @@ export async function BrujulaChildView({ clientId, editablePhoto = false }: { cl
         {client.subscriptions.length === 0 && <p style={{ color: "#94a3b8" }}>Sin programas inscritos.</p>}
       </div>
 
+      </>)}
+
+      {show("calendario") && (<>
       {/* Horario de clases */}
       <h2 style={sectionTitle}>Horario de clases</h2>
       <div style={card}>
@@ -224,6 +232,9 @@ export async function BrujulaChildView({ clientId, editablePhoto = false }: { cl
         </div>
       </div>
 
+      </>)}
+
+      {show("pagos") && (<>
       {/* Facturación */}
       <h2 style={sectionTitle}>Facturación histórica</h2>
       <div className="table-scroll" style={{ ...card, padding: 0 }}>
@@ -265,6 +276,9 @@ export async function BrujulaChildView({ clientId, editablePhoto = false }: { cl
         </table>
       </div>
 
+      </>)}
+
+      {show("calendario") && (<>
       {/* Eventos especiales */}
       <h2 style={sectionTitle}>Próximas actividades</h2>
       <div style={card}>
@@ -304,6 +318,7 @@ export async function BrujulaChildView({ clientId, editablePhoto = false }: { cl
           </div>
         )}
       </div>
+      </>)}
     </div>
   );
 }
