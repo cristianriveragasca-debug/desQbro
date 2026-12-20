@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import path from "path";
 
-const FILES: Record<string, string> = { academia: "hero-academia.jpg" };
+const FILES: Record<string, string> = { academia: "hero-academia.jpg", "academia-wide": "hero-academia-wide.jpg" };
 
 // Fotos reales de niños: viven en private-assets/ (fuera de Git y de public/) y solo se sirven con sesión.
 export async function programPhotoResponse(program: string) {

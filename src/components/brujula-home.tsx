@@ -100,7 +100,10 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
           </div>
           <div aria-hidden className="bru-poster">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroPhoto} alt="" />
+            <picture>
+              <source media="(min-width: 900px)" srcSet={`${photoBase}/academia-wide`} />
+              <img src={heroPhoto} alt="" />
+            </picture>
           </div>
         </div>
       </div>
