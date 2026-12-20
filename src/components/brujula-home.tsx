@@ -5,6 +5,7 @@ import { computeAge } from "@/lib/dates";
 import { getEffectiveStatus } from "@/lib/status";
 import { DAY_LABELS, PROGRAM_LABEL } from "@/lib/schedule";
 import { ClientAvatar } from "@/components/client-avatar";
+import { programPhotoKey } from "@/lib/program-photo";
 import { PhotoUploader } from "@/components/photo-uploader";
 import { uploadClientPhoto } from "@/app/brujula/(app)/actions";
 
@@ -27,7 +28,7 @@ function shortDate(d: Date) {
   return d.toLocaleDateString("es-CO", { day: "numeric", month: "short" }).replace(".", "");
 }
 
-export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: { clientId: string; basePath: string; editablePhoto?: boolean }) {
+export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/foto", editablePhoto = true }: { clientId: string; basePath: string; photoBase?: string; editablePhoto?: boolean }) {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -52,6 +53,8 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
   const training = nextClass(client.enrollments, now);
   const age = computeAge(client.birthDate);
   const firstName = client.fullName.split(/\s+/)[0];
+  const mainSub = client.subscriptions.find((s) => getEffectiveStatus(s.status, s.dueDate, now) === "ACTIVO") ?? client.subscriptions[0];
+  const heroPhoto = mainSub ? `${photoBase}/${programPhotoKey(mainSub.program)}` : null;
   const programNames = [...new Set(programs.map((p) => PROGRAM_LABEL[p]))].join(" · ");
 
   // Avisos: por ahora, alertas reales de pagos/planes
@@ -89,11 +92,22 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
           marginTop: 8,
           borderRadius: 24,
           color: "#fff",
+          position: "relative",
+          overflow: "hidden",
+          minHeight: 190,
+          boxShadow: "0 10px 30px rgba(15,76,129,0.25)",
           background: `linear-gradient(135deg, #0f4c81 0%, ${BLUE} 55%, #36859A 100%)`,
         }}
       >
-        <div style={{ textAlign: "center", fontSize: "0.85rem", opacity: 0.95, marginBottom: 14 }}>Jugar, aprender y transformar</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        {heroPhoto && (
+          <div aria-hidden className="bru-hero-photo" style={{ position: "absolute", top: 0, right: 0, bottom: 0 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroPhoto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 30%", display: "block" }} />
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #1C6FA8 0%, rgba(28,111,168,0.55) 35%, rgba(28,111,168,0) 75%)" }} />
+          </div>
+        )}
+        <div style={{ position: "relative", fontSize: "0.8rem", letterSpacing: "0.04em", textTransform: "uppercase", fontWeight: 700, color: "#C1F600", marginBottom: 14 }}>Jugar, aprender y transformar</div>
+        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 14 }}>
           {editablePhoto ? <PhotoUploader clientId={client.id} name={client.fullName} photo={client.photo?.data} action={uploadClientPhoto} /> : <ClientAvatar name={client.fullName} photo={client.photo?.data} size={72} />}
           <div>
             <div style={{ fontSize: "0.95rem", opacity: 0.9 }}>¡Hola, familia!</div>
