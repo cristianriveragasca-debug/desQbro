@@ -46,3 +46,6 @@ next-env.d.ts
 
 # material de marketing y estrategia (solo local, el repo es público)
 /marketing/
+
+# fotos privadas de niños (nunca al repositorio público)
+/private-assets/

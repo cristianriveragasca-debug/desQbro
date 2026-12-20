@@ -5,8 +5,10 @@ import { MonthlyIncomeTable } from "@/components/monthly-income-table";
 import { saveMonthlyIncomeOverrides } from "./actions";
 import { auth } from "@/lib/auth";
 import { ENROLLMENT_GOAL, getDashboardData } from "@/lib/dashboard";
-import { BRAND, Card, GoalRing, GrowthChart, KpiCard, ProgramDonut, whenLabel } from "@/components/dashboard-widgets";
+import { BRAND, Card, DashboardHero, GoalRing, GrowthChart, KpiCard, ProgramDonut, whenLabel } from "@/components/dashboard-widgets";
 import Link from "next/link";
+import { existsSync } from "fs";
+import path from "path";
 
 function shortMoney(n: number) {
   return n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1).replace(".0", "")}M` : money(n);
@@ -52,6 +54,7 @@ export default async function HomePage() {
     }),
   ]);
   const monthInProgress = today.getDate() < new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const hasHeroPhoto = existsSync(path.join(process.cwd(), "private-assets", "hero.jpg"));
   const firstName = (session?.user?.name ?? "").trim().split(/\s+/)[0] || "equipo";
 
   const [yearPayments, overrides] = await Promise.all([
@@ -94,25 +97,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <div
-        style={{
-          background: `linear-gradient(120deg, ${BRAND.plum} 0%, #7D1F83 100%)`,
-          borderRadius: 20,
-          padding: "1.4rem 1.6rem",
-          color: "#fff",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div aria-hidden style={{ position: "absolute", right: 18, top: 6, fontSize: "4.5rem", opacity: 0.18 }}>⚽🏊</div>
-        <h1 style={{ margin: 0, fontSize: "1.8rem" }}>¡Hola, {firstName}!</h1>
-        <p style={{ margin: "4px 0 10px", opacity: 0.9 }}>
-          Aquí tienes el resumen de tu club · {today.toLocaleDateString("es-CO", { month: "long", year: "numeric" })}
-        </p>
-        <span style={{ display: "inline-block", background: BRAND.lime, color: BRAND.plum, fontWeight: 700, borderRadius: 999, padding: "0.25rem 0.85rem", fontSize: "0.8rem" }}>
-          desQbro: jugar, aprender y transformar
-        </span>
-      </div>
+      <DashboardHero firstName={firstName} monthLabel={today.toLocaleDateString("es-CO", { month: "long", year: "numeric" })} withPhoto={hasHeroPhoto} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginTop: 16 }}>
         <KpiCard

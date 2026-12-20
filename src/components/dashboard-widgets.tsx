@@ -212,3 +212,40 @@ export function whenLabel(date: Date, now: Date) {
   if (dayKey(date) === dayKey(yesterday)) return `Ayer · ${time}`;
   return `${date.toLocaleDateString("es-CO", { timeZone: tz, day: "numeric", month: "short" })} · ${time}`;
 }
+
+export function DashboardHero({ firstName, monthLabel, withPhoto }: { firstName: string; monthLabel: string; withPhoto: boolean }) {
+  return (
+    <div
+      style={{
+        background: `linear-gradient(120deg, ${BRAND.plum} 0%, #7D1F83 100%)`,
+        borderRadius: 20,
+        color: "#fff",
+        position: "relative",
+        overflow: "hidden",
+        minHeight: 170,
+      }}
+    >
+      {withPhoto ? (
+        <div aria-hidden={false} style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "min(38%, 340px)" }}>
+          {/* La foto se sirve desde una ruta con sesión (no es un archivo público). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/api/hero-foto"
+            alt="Niño de Güipas Soccer con el balón"
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 22%", display: "block" }}
+          />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #7D1F83 0%, rgba(125,31,131,0) 45%)" }} />
+        </div>
+      ) : (
+        <div aria-hidden style={{ position: "absolute", right: 18, top: 6, fontSize: "4.5rem", opacity: 0.18 }}>⚽🏊</div>
+      )}
+      <div style={{ position: "relative", padding: "1.4rem 1.6rem", paddingRight: withPhoto ? "min(40%, 360px)" : "1.6rem" }}>
+        <h1 style={{ margin: 0, fontSize: "1.8rem" }}>¡Hola, {firstName}!</h1>
+        <p style={{ margin: "4px 0 10px", opacity: 0.9 }}>Aquí tienes el resumen de tu club · {monthLabel}</p>
+        <span style={{ display: "inline-block", background: BRAND.lime, color: BRAND.plum, fontWeight: 700, borderRadius: 999, padding: "0.25rem 0.85rem", fontSize: "0.8rem" }}>
+          desQbro: jugar, aprender y transformar
+        </span>
+      </div>
+    </div>
+  );
+}
