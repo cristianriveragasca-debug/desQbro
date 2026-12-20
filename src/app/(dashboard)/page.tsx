@@ -2,10 +2,15 @@ import { prisma } from "@/lib/prisma";
 import { money, monthWeeks } from "@/lib/weeks";
 import { IncomeComparisonChart } from "@/components/income-comparison-chart";
 import { MonthlyIncomeTable } from "@/components/monthly-income-table";
-import { GoalProgressBars } from "@/components/goal-progress-bars";
 import { saveMonthlyIncomeOverrides } from "./actions";
+import { auth } from "@/lib/auth";
+import { ENROLLMENT_GOAL, getDashboardData } from "@/lib/dashboard";
+import { BRAND, Card, GoalRing, GrowthChart, KpiCard, ProgramDonut, whenLabel } from "@/components/dashboard-widgets";
+import Link from "next/link";
 
-const ENROLLMENT_GOAL = 30;
+function shortMoney(n: number) {
+  return n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1).replace(".0", "")}M` : money(n);
+}
 
 const MONTH_LABELS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
@@ -27,17 +32,9 @@ export default async function HomePage() {
   const weeks = monthWeeks(today.getFullYear(), today.getMonth());
   const monthStart = weeks[0].start;
 
-  const [totalClientes, activos, vencidos, inactivos, bebes, aqua, soccer, bebesActive, aquaActive, soccerActive, planByProgramCounts, recentPayments] = await Promise.all([
-    prisma.client.count(),
-    prisma.programSubscription.count({ where: { status: { not: "INACTIVO" }, dueDate: { gte: today } } }),
-    prisma.programSubscription.count({ where: { status: { not: "INACTIVO" }, dueDate: { lt: today } } }),
-    prisma.programSubscription.count({ where: { status: "INACTIVO" } }),
-    prisma.programSubscription.count({ where: { program: "DESQBRO_BEBES" } }),
-    prisma.programSubscription.count({ where: { program: "DESQBRO_AQUA" } }),
-    prisma.programSubscription.count({ where: { program: "GUAGUAS_SOCCER" } }),
-    prisma.programSubscription.count({ where: { program: "DESQBRO_BEBES", status: { not: "INACTIVO" } } }),
-    prisma.programSubscription.count({ where: { program: "DESQBRO_AQUA", status: { not: "INACTIVO" } } }),
-    prisma.programSubscription.count({ where: { program: "GUAGUAS_SOCCER", status: { not: "INACTIVO" } } }),
+  const session = await auth();
+  const [dash, planByProgramCounts, recentPayments] = await Promise.all([
+    getDashboardData(),
     Promise.all(
       PROGRAMS.flatMap((p) =>
         PLAN_TYPES.map(async (pt) => ({
@@ -54,6 +51,8 @@ export default async function HomePage() {
       select: { amount: true, paidAt: true, subscription: { select: { program: true } } },
     }),
   ]);
+  const monthInProgress = today.getDate() < new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const firstName = (session?.user?.name ?? "").trim().split(/\s+/)[0] || "equipo";
 
   const [yearPayments, overrides] = await Promise.all([
     prisma.payment.findMany({
@@ -90,50 +89,200 @@ export default async function HomePage() {
       .reduce((sum, p) => sum + Number(p.amount), 0);
   };
 
-  const cards = [
-    { label: "Total clientes", value: totalClientes, color: "#3d0f30" },
-    { label: "Programas activos", value: activos, color: "#166534" },
-    { label: "Programas vencidos", value: vencidos, color: "#dc2626" },
-    { label: "Programas inactivos", value: inactivos, color: "#64748b" },
-    { label: "desQbro Bebés", value: bebes, color: "#3d0f30" },
-    { label: "desQbro AQUA", value: aqua, color: "#3d0f30" },
-    { label: "Güipas Soccer", value: soccer, color: "#3d0f30" },
-  ];
-
   const planCount = (program: string, planType: string) =>
     planByProgramCounts.find((c) => c.program === program && c.planType === planType)?.count ?? 0;
 
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>Panel General</h1>
-      <p style={{ color: "#64748b" }}>Resumen de tu escuela de formación deportiva.</p>
-
-      <h2 style={{ fontSize: "1.05rem", marginTop: 20, marginBottom: 12, color: "#3d0f30" }}>Avance de metas de matrícula</h2>
-      <GoalProgressBars
-        goals={[
-          { label: "desQbro Bebés", current: bebesActive, goal: ENROLLMENT_GOAL, color: "#c2410c" },
-          { label: "desQbro AQUA", current: aquaActive, goal: ENROLLMENT_GOAL, color: "#0369a1" },
-          { label: "Güipas Soccer", current: soccerActive, goal: ENROLLMENT_GOAL, color: "#166534" },
-        ]}
-      />
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginTop: 24 }}>
-        {cards.map((c) => (
-          <div
-            key={c.label}
-            style={{
-              background: "#fff",
-              borderRadius: 12,
-              padding: "1.25rem",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-            }}
-          >
-            <div style={{ fontSize: "0.85rem", color: "#64748b" }}>{c.label}</div>
-            <div style={{ fontSize: "2rem", fontWeight: 700, color: c.color }}>{c.value}</div>
-          </div>
-        ))}
+      <div
+        style={{
+          background: `linear-gradient(120deg, ${BRAND.plum} 0%, #7D1F83 100%)`,
+          borderRadius: 20,
+          padding: "1.4rem 1.6rem",
+          color: "#fff",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <div aria-hidden style={{ position: "absolute", right: 18, top: 6, fontSize: "4.5rem", opacity: 0.18 }}>⚽🏊</div>
+        <h1 style={{ margin: 0, fontSize: "1.8rem" }}>¡Hola, {firstName}!</h1>
+        <p style={{ margin: "4px 0 10px", opacity: 0.9 }}>
+          Aquí tienes el resumen de tu club · {today.toLocaleDateString("es-CO", { month: "long", year: "numeric" })}
+        </p>
+        <span style={{ display: "inline-block", background: BRAND.lime, color: BRAND.plum, fontWeight: 700, borderRadius: 999, padding: "0.25rem 0.85rem", fontSize: "0.8rem" }}>
+          desQbro: jugar, aprender y transformar
+        </span>
       </div>
 
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginTop: 16 }}>
+        <KpiCard
+          icon="👥"
+          color="#1C6FA8"
+          tint="#dbeafe"
+          value={String(dash.activeKids)}
+          label="Niños activos"
+          sub={dash.kidsDelta === null ? "Historial desde sep. 2026" : `${dash.kidsDelta >= 0 ? "↑ +" : "↓ "}${dash.kidsDelta} vs inicio de mes`}
+          subTone={dash.kidsDelta === null ? "neutral" : dash.kidsDelta >= 0 ? "up" : "down"}
+        />
+        <KpiCard
+          icon="💵"
+          color="#15803d"
+          tint="#dcfce7"
+          value={shortMoney(dash.incomeNow)}
+          label="Ingresos del mes"
+          sub={
+            dash.incomeDeltaPct === null
+              ? "Sin mes anterior para comparar"
+              : `${dash.incomeDeltaPct >= 0 ? "↑ +" : "↓ "}${dash.incomeDeltaPct.toFixed(0)}% vs mes anterior${monthInProgress ? " completo (mes en curso)" : ""}`
+          }
+          subTone={dash.incomeDeltaPct === null || monthInProgress ? "neutral" : dash.incomeDeltaPct >= 0 ? "up" : "down"}
+        />
+        <KpiCard
+          icon="🔄"
+          color="#7D1F83"
+          tint="#f3e8ff"
+          value={`${dash.vigentesPct}%`}
+          label="Planes vigentes"
+          sub={`${dash.vigentes} al día · ${dash.vencidos} vencidos`}
+          subTone={dash.vencidos > 0 ? "down" : "up"}
+        />
+        <KpiCard
+          icon="⏳"
+          color="#d97706"
+          tint="#fef3c7"
+          value={String(dash.porVencer)}
+          label="Vencen en 15 días"
+          sub="Anticipa las renovaciones"
+        />
+      </div>
+
+      <div className="two-col-stack" style={{ gridTemplateColumns: "1.5fr 1fr", marginTop: 16 }}>
+        <Card title="Crecimiento del club" icon="📊">
+          <GrowthChart data={dash.growth} />
+        </Card>
+        <Card title="Por programa" icon="🧩">
+          <ProgramDonut items={dash.byProgram} kids={dash.activeKids} />
+        </Card>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16, marginTop: 16, alignItems: "start" }}>
+        <Card title="Indicadores clave" icon="⭐">
+          {[
+            { icon: "🏅", value: String(dash.nuevasInscripciones), label: "Nuevas inscripciones del mes" },
+            { icon: "🔄", value: String(dash.renovaciones), label: "Renovaciones del mes" },
+            { icon: "💳", value: shortMoney(dash.carteraTotal), label: `Cartera por cobrar (${dash.carteraCount} pagos)` },
+            { icon: "📝", value: String(dash.reservasNuevas), label: "Reservas por atender" },
+            { icon: "🌞", value: String(dash.vacacionalPendientes), label: "Vacacional pendientes de pago" },
+          ].map((row) => (
+            <div key={row.label} style={{ display: "flex", alignItems: "center", gap: 12, padding: "0.5rem 0", borderTop: "1px solid #f1f5f9" }}>
+              <span aria-hidden style={{ fontSize: "1.3rem", width: 28, textAlign: "center" }}>{row.icon}</span>
+              <strong style={{ fontSize: "1.15rem", color: BRAND.plumDark, minWidth: 56 }}>{row.value}</strong>
+              <span style={{ fontSize: "0.82rem", color: "#475569" }}>{row.label}</span>
+            </div>
+          ))}
+        </Card>
+
+        <Card
+          title="Actividad reciente"
+          icon="⚡"
+          right={<Link href="/reportes" style={{ fontSize: "0.78rem", color: BRAND.plum, fontWeight: 700, textDecoration: "none" }}>Ver reportes →</Link>}
+        >
+          {dash.activity.length === 0 && <p style={{ color: "#94a3b8", fontSize: "0.85rem", margin: 0 }}>Aún no hay actividad.</p>}
+          {dash.activity.map((a) => (
+            <div key={a.id} style={{ display: "flex", gap: 10, padding: "0.5rem 0", borderTop: "1px solid #f1f5f9" }}>
+              <span
+                aria-hidden
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "0.9rem",
+                  background: a.kind === "pago" ? "#dcfce7" : a.kind === "baja" ? "#fee2e2" : a.kind === "alta" ? "#dbeafe" : "#fef3c7",
+                }}
+              >
+                {a.kind === "pago" ? "💵" : a.kind === "baja" ? "👋" : a.kind === "alta" ? "🎉" : a.kind === "vacacional" ? "🌞" : "📝"}
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: "0.85rem", fontWeight: 600, color: BRAND.plumDark }}>{a.title}</div>
+                <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{a.detail}</div>
+                <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>{whenLabel(a.at, today)}</div>
+              </div>
+            </div>
+          ))}
+        </Card>
+
+        <Card title="Metas del club" icon="🎯">
+          {(() => {
+            const goalTotal = ENROLLMENT_GOAL * dash.byProgram.length;
+            const reached = dash.byProgram.reduce((s, p) => s + Math.min(p.count, ENROLLMENT_GOAL), 0);
+            const pct = (reached / goalTotal) * 100;
+            const recaudoOk = dash.realisticGoal > 0 && dash.incomeNow >= dash.realisticGoal;
+            return (
+              <>
+                <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+                  <GoalRing percent={pct} label="Avance de matrícula" />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.82rem", color: "#334155", flex: 1, minWidth: 160 }}>
+                    {dash.byProgram.map((p) => (
+                      <div key={p.key} style={{ display: "flex", gap: 8 }}>
+                        <span aria-hidden>{p.count >= ENROLLMENT_GOAL ? "✅" : "⬜"}</span>
+                        <span>
+                          {p.label}: <strong>{p.count}</strong> de {ENROLLMENT_GOAL}
+                        </span>
+                      </div>
+                    ))}
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <span aria-hidden>{recaudoOk ? "✅" : "⬜"}</span>
+                      {dash.realisticGoal > 0 ? (
+                        <span>
+                          Recaudo: <strong>{shortMoney(dash.incomeNow)}</strong> de {shortMoney(dash.realisticGoal)}
+                        </span>
+                      ) : (
+                        <Link href="/reportes" style={{ color: BRAND.plum, textDecoration: "none" }}>
+                          Define la meta de recaudo del mes
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ marginTop: 12, background: "#f7fee7", border: "1px solid #d9f99d", borderRadius: 12, padding: "0.6rem 0.8rem", fontSize: "0.8rem", color: "#3f6212" }}>
+                  <strong>🏆 ¡Vamos por más!</strong> {pct >= 100 ? "Cumplimos la meta de matrícula." : `Avance de matrícula: ${Math.round(pct)}% de la meta.`}
+                </div>
+              </>
+            );
+          })()}
+        </Card>
+      </div>
+
+      <div
+        style={{
+          background: BRAND.plum,
+          color: "#fff",
+          borderRadius: 16,
+          padding: "0.9rem 1.3rem",
+          marginTop: 16,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <div style={{ fontStyle: "italic", fontWeight: 600 }}>desQbro: una plataforma que impulsa el desarrollo integral de la niñez</div>
+        <div style={{ display: "flex", gap: 18, fontSize: "0.75rem", textAlign: "center" }}>
+          {[["⚽", "Fútbol"], ["🏊", "Natación"], ["🌱", "Desarrollo"], ["👨‍👩‍👧", "Comunidad"]].map(([icon, label]) => (
+            <div key={label}>
+              <div style={{ fontSize: "1.3rem" }}>{icon}</div>
+              {label}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <h2 style={{ fontSize: "1.15rem", marginTop: 36, marginBottom: 0, color: BRAND.plumDark }}>Detalle de planes e ingresos</h2>
       <h2 style={{ fontSize: "1.05rem", marginTop: 28, marginBottom: 12, color: "#3d0f30" }}>Niños por programa y tipo de plan</h2>
       <div className="table-scroll" style={{ background: "#fff", borderRadius: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
