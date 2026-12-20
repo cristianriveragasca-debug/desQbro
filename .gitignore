@@ -43,3 +43,6 @@ next-env.d.ts
 .claude/settings.local.json
 
 /src/generated/prisma
+
+# material de marketing y estrategia (solo local, el repo es público)
+/marketing/
