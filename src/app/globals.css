@@ -182,8 +182,9 @@ a {
   .bru-hero { padding: 2rem 2.5rem 2.2rem; }
   .bru-hero-row { min-height: 300px; }
   .bru-hero-text { width: 52%; }
-  .bru-poster { top: -2rem; right: -2.5rem; bottom: -2.2rem; width: 52%; }
-  .bru-poster img { object-position: 50% 60%; }
+  .bru-poster { top: -2rem; right: -2.5rem; bottom: -2.2rem; width: 500px; }
+  .bru-poster img { object-position: 50% 56%; }
+  .bru-poster::after { background: linear-gradient(90deg, #FFCE00 0%, rgba(255,206,0,0) 30%); }
   .bru-hero .bru-name { font-size: 3rem !important; }
   .bru-cards { gap: 16px !important; }
   .bru-cards > a { min-height: 120px !important; padding: 1rem 1.1rem !important; }
