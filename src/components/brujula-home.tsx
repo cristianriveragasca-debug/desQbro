@@ -76,7 +76,7 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
   ];
 
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto" }}>
+    <div className="bru-wrap">
       {editablePhoto && client.parentAccount && client.parentAccount.clients.length > 1 && (
         <Link href="/brujula" style={{ color: BLUE, fontSize: "0.85rem", fontWeight: 600 }}>
           ← Ver otros hijos
@@ -84,10 +84,10 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
       )}
 
       <div
+        className="bru-hero"
         style={{
           marginTop: 8,
           borderRadius: 24,
-          padding: "1.2rem 1.2rem 1.4rem",
           color: "#fff",
           background: `linear-gradient(135deg, #0f4c81 0%, ${BLUE} 55%, #36859A 100%)`,
         }}
@@ -97,7 +97,7 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
           {editablePhoto ? <PhotoUploader clientId={client.id} name={client.fullName} photo={client.photo?.data} action={uploadClientPhoto} /> : <ClientAvatar name={client.fullName} photo={client.photo?.data} size={72} />}
           <div>
             <div style={{ fontSize: "0.95rem", opacity: 0.9 }}>¡Hola, familia!</div>
-            <div style={{ fontSize: "2rem", fontWeight: 800, lineHeight: 1.1 }}>{firstName}</div>
+            <div className="bru-name" style={{ fontSize: "2rem", fontWeight: 800, lineHeight: 1.1 }}>{firstName}</div>
             <div style={{ marginTop: 6, background: "rgba(255,255,255,0.9)", color: "#0f4c81", borderRadius: 999, padding: "0.2rem 0.7rem", fontSize: "0.8rem", fontWeight: 600, display: "inline-block" }}>
               {age.years} años · {programNames || "Sin programa"}
             </div>
@@ -105,7 +105,7 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 14 }}>
+      <div className="bru-cards" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 14 }}>
         <Link href={`${basePath}/calendario`} style={{ ...infoCard, background: "#e0f2fe" }}>
           <div style={infoTitle}>📅 Próximo entrenamiento</div>
           {training ? (
@@ -136,7 +136,7 @@ export async function BrujulaHome({ clientId, basePath, editablePhoto = true }: 
         </Link>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginTop: 14 }}>
+      <div className="bru-tiles">
         {tiles.map((t) => {
           const inner = (
             <>

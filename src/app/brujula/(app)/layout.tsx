@@ -36,7 +36,7 @@ export default async function BrujulaLayout({ children }: { children: React.Reac
           </div>
         </div>
       </header>
-      <main style={{ padding: "1.5rem", maxWidth: 900, margin: "0 auto" }}>{children}</main>
+      <main style={{ padding: "1.5rem", maxWidth: 1140, margin: "0 auto" }}>{children}</main>
     </div>
   );
 }

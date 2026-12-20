@@ -18,7 +18,7 @@ export default async function BrujulaAdminLayout({ children, params }: { childre
           Ver ficha completa (admin) →
         </Link>
       </div>
-      <div style={{ maxWidth: 560, margin: "0 auto" }}>
+      <div className="bru-wrap">
         {children}
         <BrujulaBottomNav clientId={clientId} base={`/brujula-admin/${clientId}`} inline />
       </div>
