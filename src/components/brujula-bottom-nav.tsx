@@ -3,20 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function BrujulaBottomNav({ clientId }: { clientId: string }) {
+export function BrujulaBottomNav({ clientId, base: baseProp, inline = false }: { clientId: string; base?: string; inline?: boolean }) {
   const path = usePathname();
-  const base = `/brujula/${clientId}`;
+  const base = baseProp ?? `/brujula/${clientId}`;
   const items = [
     { href: base, label: "Inicio", icon: "🏠", active: path === base },
     { href: `${base}/calendario`, label: "Calendario", icon: "📅", active: path.startsWith(`${base}/calendario`) },
     { href: `${base}/progreso`, label: "Progreso", icon: "📊", active: path.startsWith(`${base}/progreso`) },
     { href: `${base}/pagos`, label: "Pagos", icon: "💳", active: path.startsWith(`${base}/pagos`) },
-    { href: "/brujula/cuenta", label: "Perfil", icon: "👤", active: false },
+    { href: inline ? base : "/brujula/cuenta", label: "Perfil", icon: "👤", active: false },
   ];
   return (
     <nav
       style={{
-        position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, background: "#fff",
+        position: inline ? "static" : "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, ...(inline ? { marginTop: 20, borderRadius: 16, border: "1px solid #e2e8f0" } : {}), background: "#fff",
         borderTop: "1px solid #e2e8f0", boxShadow: "0 -4px 16px rgba(0,0,0,0.06)",
         display: "flex", justifyContent: "space-around", padding: "0.4rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom))",
       }}
