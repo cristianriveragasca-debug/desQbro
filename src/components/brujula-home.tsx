@@ -5,7 +5,6 @@ import { computeAge } from "@/lib/dates";
 import { getEffectiveStatus } from "@/lib/status";
 import { DAY_LABELS, PROGRAM_LABEL } from "@/lib/schedule";
 import { ClientAvatar } from "@/components/client-avatar";
-import { programPhotoKey } from "@/lib/program-photo";
 import { PhotoUploader } from "@/components/photo-uploader";
 import { uploadClientPhoto } from "@/app/brujula/(app)/actions";
 
@@ -53,8 +52,7 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
   const training = nextClass(client.enrollments, now);
   const age = computeAge(client.birthDate);
   const firstName = client.fullName.split(/\s+/)[0];
-  const mainSub = client.subscriptions.find((s) => getEffectiveStatus(s.status, s.dueDate, now) === "ACTIVO") ?? client.subscriptions[0];
-  const heroPhoto = mainSub ? `${photoBase}/${programPhotoKey(mainSub.program)}` : `${photoBase}/natacion`;
+  const heroPhoto = `${photoBase}/academia`;
   const programNames = [...new Set(programs.map((p) => PROGRAM_LABEL[p]))].join(" · ");
 
   // Avisos: por ahora, alertas reales de pagos/planes
@@ -87,8 +85,8 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
       )}
 
       <div className="bru-hero" style={{ marginTop: 8, borderRadius: 24, background: "#FFCE00", color: "#5B1542", position: "relative", overflow: "hidden", boxShadow: "0 10px 30px rgba(91,21,66,0.18)" }}>
-        <div className="bru-hero-row">
-          <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="bru-hero-row" style={{ position: "relative" }}>
+          <div className="bru-hero-text" style={{ position: "relative", zIndex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               {editablePhoto ? <PhotoUploader clientId={client.id} name={client.fullName} photo={client.photo?.data} action={uploadClientPhoto} /> : <ClientAvatar name={client.fullName} photo={client.photo?.data} size={72} />}
               <div>
@@ -107,19 +105,10 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
               <span style={{ color: "#fff" }}>Transformar</span>
             </div>
           </div>
-          {heroPhoto && (
-            <svg className="bru-q" viewBox="0 0 300 300" aria-hidden style={{ flexShrink: 0 }}>
-              <defs>
-                <clipPath id="bru-clip">
-                  <circle cx="150" cy="150" r="104" />
-                </clipPath>
-              </defs>
-              <rect x="62" y="14" width="228" height="228" rx="74" fill="#5B1542" />
-              <image href={heroPhoto} x="46" y="46" width="208" height="208" preserveAspectRatio="xMidYMin slice" clipPath="url(#bru-clip)" />
-              <circle cx="150" cy="150" r="104" fill="none" stroke="#fff" strokeWidth="15" />
-              <path d="M196 236 Q 214 272 272 262" fill="none" stroke="#fff" strokeWidth="15" strokeLinecap="round" />
-            </svg>
-          )}
+          <div aria-hidden className="bru-poster">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroPhoto} alt="" />
+          </div>
         </div>
       </div>
 
