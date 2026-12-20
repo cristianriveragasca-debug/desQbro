@@ -54,7 +54,7 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
   const age = computeAge(client.birthDate);
   const firstName = client.fullName.split(/\s+/)[0];
   const mainSub = client.subscriptions.find((s) => getEffectiveStatus(s.status, s.dueDate, now) === "ACTIVO") ?? client.subscriptions[0];
-  const heroPhoto = mainSub ? `${photoBase}/${programPhotoKey(mainSub.program)}` : null;
+  const heroPhoto = mainSub ? `${photoBase}/${programPhotoKey(mainSub.program)}` : `${photoBase}/natacion`;
   const programNames = [...new Set(programs.map((p) => PROGRAM_LABEL[p]))].join(" · ");
 
   // Avisos: por ahora, alertas reales de pagos/planes
@@ -86,36 +86,40 @@ export async function BrujulaHome({ clientId, basePath, photoBase = "/brujula/fo
         </Link>
       )}
 
-      <div
-        className="bru-hero"
-        style={{
-          marginTop: 8,
-          borderRadius: 24,
-          color: "#fff",
-          position: "relative",
-          overflow: "hidden",
-          minHeight: 190,
-          boxShadow: "0 10px 30px rgba(15,76,129,0.25)",
-          background: `linear-gradient(135deg, #0f4c81 0%, ${BLUE} 55%, #36859A 100%)`,
-        }}
-      >
-        {heroPhoto && (
-          <div aria-hidden className="bru-hero-photo" style={{ position: "absolute", top: 0, right: 0, bottom: 0 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroPhoto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 30%", display: "block" }} />
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #1C6FA8 0%, rgba(28,111,168,0.55) 35%, rgba(28,111,168,0) 75%)" }} />
-          </div>
-        )}
-        <div style={{ position: "relative", fontSize: "0.8rem", letterSpacing: "0.04em", textTransform: "uppercase", fontWeight: 700, color: "#C1F600", marginBottom: 14 }}>Jugar, aprender y transformar</div>
-        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 14 }}>
-          {editablePhoto ? <PhotoUploader clientId={client.id} name={client.fullName} photo={client.photo?.data} action={uploadClientPhoto} /> : <ClientAvatar name={client.fullName} photo={client.photo?.data} size={72} />}
-          <div>
-            <div style={{ fontSize: "0.95rem", opacity: 0.9 }}>¡Hola, familia!</div>
-            <div className="bru-name" style={{ fontSize: "2rem", fontWeight: 800, lineHeight: 1.1 }}>{firstName}</div>
-            <div style={{ marginTop: 6, background: "rgba(255,255,255,0.9)", color: "#0f4c81", borderRadius: 999, padding: "0.2rem 0.7rem", fontSize: "0.8rem", fontWeight: 600, display: "inline-block" }}>
+      <div className="bru-hero" style={{ marginTop: 8, borderRadius: 24, background: "#FFCE00", color: "#5B1542", position: "relative", overflow: "hidden", boxShadow: "0 10px 30px rgba(91,21,66,0.18)" }}>
+        <div className="bru-hero-row">
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              {editablePhoto ? <PhotoUploader clientId={client.id} name={client.fullName} photo={client.photo?.data} action={uploadClientPhoto} /> : <ClientAvatar name={client.fullName} photo={client.photo?.data} size={72} />}
+              <div>
+                <div style={{ fontSize: "0.9rem", fontWeight: 600 }}>¡Hola, familia!</div>
+                <div className="bru-name" style={{ fontSize: "1.9rem", fontWeight: 800, lineHeight: 1.1 }}>{firstName}</div>
+              </div>
+            </div>
+            <div style={{ marginTop: 8, background: "#5B1542", color: "#FFCE00", borderRadius: 999, padding: "0.2rem 0.75rem", fontSize: "0.78rem", fontWeight: 700, display: "inline-block" }}>
               {age.years} años · {programNames || "Sin programa"}
             </div>
+            <div className="bru-slogan" style={{ marginTop: 14, fontWeight: 900, lineHeight: 1.05, textTransform: "uppercase", letterSpacing: "0.01em" }}>
+              Jugar
+              <br />
+              Aprender
+              <br />
+              <span style={{ color: "#fff" }}>Transformar</span>
+            </div>
           </div>
+          {heroPhoto && (
+            <svg className="bru-q" viewBox="0 0 300 300" aria-hidden style={{ flexShrink: 0 }}>
+              <defs>
+                <clipPath id="bru-clip">
+                  <circle cx="150" cy="150" r="104" />
+                </clipPath>
+              </defs>
+              <rect x="62" y="14" width="228" height="228" rx="74" fill="#5B1542" />
+              <image href={heroPhoto} x="46" y="46" width="208" height="208" preserveAspectRatio="xMidYMin slice" clipPath="url(#bru-clip)" />
+              <circle cx="150" cy="150" r="104" fill="none" stroke="#fff" strokeWidth="15" />
+              <path d="M196 236 Q 214 272 272 262" fill="none" stroke="#fff" strokeWidth="15" strokeLinecap="round" />
+            </svg>
+          )}
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import path from "path";
 
-const FILES: Record<string, string> = { bebes: "prog-bebes.jpg", aqua: "prog-aqua.jpg", soccer: "prog-soccer.jpg" };
+const FILES: Record<string, string> = { natacion: "prog-natacion.jpg", soccer: "prog-soccer.jpg" };
 
 // Fotos reales de niños: viven en private-assets/ (fuera de Git y de public/) y solo se sirven con sesión.
 export async function programPhotoResponse(program: string) {
@@ -15,6 +15,6 @@ export async function programPhotoResponse(program: string) {
   }
 }
 
-export function programPhotoKey(program: string): "bebes" | "aqua" | "soccer" {
-  return program === "DESQBRO_AQUA" ? "aqua" : program === "GUAGUAS_SOCCER" ? "soccer" : "bebes";
+export function programPhotoKey(program: string): "natacion" | "soccer" {
+  return program === "GUAGUAS_SOCCER" ? "soccer" : "natacion";
 }
