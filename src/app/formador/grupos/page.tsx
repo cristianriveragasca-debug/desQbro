@@ -15,7 +15,7 @@ export default async function CoachGroups() {
 
   return (
     <div>
-      <h1 style={{ marginTop: 0, color: "#0f3a66" }}>Mis grupos</h1>
+      <h1 style={{ marginTop: 0, color: "#3d0f30" }}>Mis grupos</h1>
       {groups.length === 0 && <p style={{ color: "#94a3b8" }}>{ctx.isCoach ? "Aún no tienes grupos asignados." : "No hay clases creadas."}</p>}
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {groups.map((g) => {
@@ -24,14 +24,14 @@ export default async function CoachGroups() {
           const ages = kids.map((k) => computeAge(k.client.birthDate).years);
           return (
             <div key={g.id} style={{ background: "#fff", borderRadius: 16, boxShadow: "0 1px 4px rgba(0,0,0,0.08)", overflow: "hidden" }}>
-              <div style={{ background: st.bg, color: "#fff", padding: "0.9rem 1.2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div style={{ background: st.bg, color: st.fg, padding: "0.9rem 1.2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <div>
                   <div style={{ fontSize: "1.1rem", fontWeight: 800 }}>{st.icon} {g.name}</div>
                   <div style={{ fontSize: "0.82rem", opacity: 0.95 }}>
                     {st.label} · {DAY_LABELS[g.dayOfWeek]} {g.startTime}–{g.endTime} · {kids.length} niños{ages.length ? ` · ${Math.min(...ages)}–${Math.max(...ages)} años` : ""}
                   </div>
                 </div>
-                <Link href={`/formador/sesion/${g.id}?fecha=${today.iso}`} style={{ background: "#fff", color: "#0f3a66", padding: "0.5rem 0.9rem", borderRadius: 10, fontWeight: 700, textDecoration: "none", fontSize: "0.85rem" }}>
+                <Link href={`/formador/sesion/${g.id}?fecha=${today.iso}`} style={{ background: "#fff", color: "#3d0f30", padding: "0.5rem 0.9rem", borderRadius: 10, fontWeight: 700, textDecoration: "none", fontSize: "0.85rem" }}>
                   Registrar sesión →
                 </Link>
               </div>

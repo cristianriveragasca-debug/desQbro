@@ -57,17 +57,17 @@ export default async function CoachHome() {
 
   return (
     <div>
-      <div style={{ background: "linear-gradient(120deg,#0f3a66,#1C6FA8 60%,#22a050)", borderRadius: 20, color: "#fff", padding: "1.4rem 1.6rem" }}>
+      <div style={{ background: "linear-gradient(120deg,#3d0f30,#5B1542 55%,#7D1F83)", borderRadius: 20, color: "#fff", padding: "1.4rem 1.6rem" }}>
         <h1 style={{ margin: 0 }}>Panel de Formadores</h1>
         <p style={{ margin: "4px 0 0", opacity: 0.9 }}>Enseña, acompaña y potencia el talento · ¡Hola, {ctx.name.split(" ")[0]}!</p>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 16, marginTop: 16 }}>
         <Link href="/formador/grupos" style={{ textDecoration: "none" }}>
-          <KpiCard icon="👥" color="#1C6FA8" tint="#dbeafe" value={String(groups.length)} label="Mis grupos" sub="Ver detalles →" />
+          <KpiCard icon="👥" color="#5B1542" tint="#f3e8f1" value={String(groups.length)} label="Mis grupos" sub="Ver detalles →" />
         </Link>
         <Link href="/formador/grupos" style={{ textDecoration: "none" }}>
-          <KpiCard icon="🧒" color="#16a34a" tint="#dcfce7" value={String(childIds.size)} label="Niños a mi cargo" sub="Ver lista →" />
+          <KpiCard icon="🧒" color="#36859A" tint="#e0f2f4" value={String(childIds.size)} label="Niños a mi cargo" sub="Ver lista →" />
         </Link>
         <KpiCard
           icon="✔️"
@@ -78,7 +78,7 @@ export default async function CoachHome() {
           sub={totalToday > 0 ? `${presentToday} / ${totalToday} niños` : todayGroups.length ? "Aún sin registrar" : "Hoy no hay clases"}
         />
         <Link href="/formador/asistencia" style={{ textDecoration: "none" }}>
-          <KpiCard icon="📝" color="#f59e0b" tint="#fef3c7" value={String(pending.length)} label="Sesiones por registrar" sub={pending.length ? "Qué enseñaste y qué aprendió cada niño →" : "Todo al día"} subTone={pending.length ? "down" : "up"} />
+          <KpiCard icon="📝" color="#d4a800" tint="#fef3c7" value={String(pending.length)} label="Sesiones por registrar" sub={pending.length ? "Qué enseñaste y qué aprendió cada niño →" : "Todo al día"} subTone={pending.length ? "down" : "up"} />
         </Link>
       </div>
 
@@ -88,8 +88,8 @@ export default async function CoachHome() {
             {week.map((w) => (
               <div key={w.label}>
                 <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{w.label}</div>
-                <div style={{ margin: "4px auto", width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, background: w.isToday ? "#1C6FA8" : "transparent", color: w.isToday ? "#fff" : "#1e293b" }}>{w.day}</div>
-                <div style={{ height: 8 }}>{w.count > 0 && <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "#22a050" }} />}</div>
+                <div style={{ margin: "4px auto", width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, background: w.isToday ? "#5B1542" : "transparent", color: w.isToday ? "#fff" : "#1e293b" }}>{w.day}</div>
+                <div style={{ height: 8 }}>{w.count > 0 && <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "#36859A" }} />}</div>
               </div>
             ))}
           </div>
@@ -98,7 +98,7 @@ export default async function CoachHome() {
               <div style={{ background: "#f1f5f9", borderRadius: 12, padding: "0.8rem", color: "#64748b", fontSize: "0.9rem" }}>Hoy ({DAY_LABELS[today.dow]}) no tienes clases.</div>
             ) : (
               todayGroups.map((g) => (
-                <Link key={g.id} href={`/formador/sesion/${g.id}?fecha=${today.iso}`} style={{ background: "#dbeafe", borderRadius: 12, padding: "0.8rem", textDecoration: "none", color: "#0f3a66", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Link key={g.id} href={`/formador/sesion/${g.id}?fecha=${today.iso}`} style={{ background: "#fff3b0", borderRadius: 12, padding: "0.8rem", textDecoration: "none", color: "#3d0f30", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>
                     <strong>Hoy · {g.startTime}</strong> — {g.name}
                   </span>
@@ -109,7 +109,7 @@ export default async function CoachHome() {
           </div>
         </Card>
 
-        <Card title="Mis grupos" icon="👥" right={<Link href="/formador/grupos" style={{ fontSize: "0.8rem", color: "#1C6FA8", fontWeight: 600 }}>Ver todos →</Link>}>
+        <Card title="Mis grupos" icon="👥" right={<Link href="/formador/grupos" style={{ fontSize: "0.8rem", color: "#5B1542", fontWeight: 600 }}>Ver todos →</Link>}>
           {groups.length === 0 ? (
             <p style={{ color: "#94a3b8", margin: 0 }}>{ctx.isCoach ? "Aún no tienes grupos asignados. Pídele a la dirección que te asigne tus clases." : "No hay clases creadas."}</p>
           ) : (
@@ -118,7 +118,7 @@ export default async function CoachHome() {
                 const st = PROGRAM_STYLE[g.program];
                 return (
                   <Link key={g.id} href={`/formador/sesion/${g.id}?fecha=${today.iso}`} style={{ textDecoration: "none", borderRadius: 14, overflow: "hidden", background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.1)", display: "block" }}>
-                    <div style={{ background: st.bg, color: "#fff", padding: "1rem", fontSize: "2rem" }}>{st.icon}</div>
+                    <div style={{ background: st.bg, color: st.fg, padding: "1rem", fontSize: "2rem" }}>{st.icon}</div>
                     <div style={{ padding: "0.7rem 0.8rem" }}>
                       <div style={{ fontWeight: 700, color: "#1e293b" }}>{g.name}</div>
                       <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{st.label}</div>
@@ -135,7 +135,7 @@ export default async function CoachHome() {
 
       <div className="coach-grid2" style={{ marginTop: 16 }}>
         <Card title="Registro rápido" icon="✅">
-          <Link href="/formador/asistencia" style={{ display: "block", background: "#16a34a", color: "#fff", textAlign: "center", padding: "1rem", borderRadius: 14, fontWeight: 800, textDecoration: "none", fontSize: "1.05rem" }}>
+          <Link href="/formador/asistencia" style={{ display: "block", background: "#C1F600", color: "#3d0f30", textAlign: "center", padding: "1rem", borderRadius: 14, fontWeight: 800, textDecoration: "none", fontSize: "1.05rem" }}>
             ✓ Marcar asistencia y registrar la sesión
           </Link>
           <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "10px 0 0" }}>

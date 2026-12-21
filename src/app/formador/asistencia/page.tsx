@@ -25,7 +25,7 @@ export default async function CoachAttendanceList() {
 
   return (
     <div>
-      <h1 style={{ marginTop: 0, color: "#0f3a66" }}>Asistencia y registro de sesión</h1>
+      <h1 style={{ marginTop: 0, color: "#3d0f30" }}>Asistencia y registro de sesión</h1>
       <p style={{ color: "#64748b" }}>Elige la clase. Además de la asistencia, registra qué enseñaste, qué aprendió cada niño y qué necesita fortalecer.</p>
       {rows.length === 0 && <p style={{ color: "#94a3b8" }}>No hay clases en las últimas 4 semanas.</p>}
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

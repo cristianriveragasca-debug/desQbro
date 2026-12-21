@@ -34,8 +34,8 @@ export function isoOf(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
-export const PROGRAM_STYLE: Record<string, { label: string; color: string; bg: string; icon: string }> = {
-  DESQBRO_BEBES: { label: "desQbro Bebés", color: "#7D1F83", bg: "linear-gradient(135deg,#7D1F83,#a855c7)", icon: "👶" },
-  DESQBRO_AQUA: { label: "desQbro AQUA", color: "#1C6FA8", bg: "linear-gradient(135deg,#1C6FA8,#38bdf8)", icon: "🏊" },
-  GUAGUAS_SOCCER: { label: "Güipas Soccer", color: "#15803d", bg: "linear-gradient(135deg,#15803d,#4ade80)", icon: "⚽" },
+export const PROGRAM_STYLE: Record<string, { label: string; color: string; bg: string; icon: string; fg: string }> = {
+  DESQBRO_BEBES: { label: "desQbro Bebés", color: "#7D1F83", bg: "linear-gradient(135deg,#7D1F83,#a855c7)", fg: "#fff", icon: "👶" },
+  DESQBRO_AQUA: { label: "desQbro AQUA", color: "#1C6FA8", bg: "linear-gradient(135deg,#1C6FA8,#5BBCE8)", fg: "#fff", icon: "🏊" },
+  GUAGUAS_SOCCER: { label: "Güipas Soccer", color: "#d4a800", bg: "linear-gradient(135deg,#FFCE00,#ffe066)", fg: "#3d0f30", icon: "⚽" },
 };
