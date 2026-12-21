@@ -36,6 +36,12 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
+  const isCoachArea = path === "/formador" || path.startsWith("/formador/");
+  if (role === "COACH") {
+    if (!isCoachArea) return NextResponse.redirect(new URL("/formador", req.nextUrl.origin));
+    return NextResponse.next();
+  }
+
   // Staff/admin session
   if (isParentArea || isStaffLogin) {
     return NextResponse.redirect(new URL("/", req.nextUrl.origin));

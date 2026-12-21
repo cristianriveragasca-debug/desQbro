@@ -26,6 +26,7 @@ function buildData(formData: FormData) {
     startTime,
     endTime,
     capacity,
+    coachId: String(formData.get("coachId") ?? "") || null,
   };
 }
 

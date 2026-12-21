@@ -7,16 +7,19 @@ type ClassFormValues = {
   startTime: string;
   endTime: string;
   capacity: number;
+  coachId: string | null;
 };
 
 export function ClassForm({
   action,
   defaultValues,
   submitLabel,
+  coaches = [],
 }: {
   action: (formData: FormData) => void;
   defaultValues?: Partial<ClassFormValues>;
   submitLabel: string;
+  coaches?: { id: string; name: string }[];
 }) {
   return (
     <form action={action} style={{ maxWidth: 480, background: "#fff", padding: "1.5rem", borderRadius: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }}>
@@ -55,6 +58,17 @@ export function ClassForm({
 
       <Field label="Cupo máximo">
         <input name="capacity" type="number" min={1} defaultValue={defaultValues?.capacity ?? 20} style={input} />
+      </Field>
+
+      <Field label="Formador a cargo">
+        <select name="coachId" defaultValue={defaultValues?.coachId ?? ""} style={input}>
+          <option value="">Sin asignar</option>
+          {coaches.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </Field>
 
       <button

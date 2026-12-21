@@ -26,13 +26,14 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/eventos", label: "Eventos especiales", icon: "🎉", enabled: true },
       { href: "/reservas", label: "Clase de experiencia", icon: "📝", enabled: true },
+      { href: "/formadores", label: "Formadores", icon: "👩‍🏫", enabled: true },
       { href: "/movimiente-admin", label: "Vacacional desQbro", icon: "🌞", enabled: true },
     ],
   },
   {
     title: "Próximamente",
     items: [
-      { href: "/formadores", label: "Formadores", icon: "👩‍🏫", enabled: false },
+      
       { href: "/marketing", label: "Marketing WhatsApp", icon: "💬", enabled: false },
     ],
   },

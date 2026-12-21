@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   ADMIN
   STAFF
+  COACH
 }
 
 enum Program {
@@ -124,6 +125,8 @@ model User {
   role         Role     @default(STAFF)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  coachGroups ClassGroup[]
 }
 
 model ParentAccount {
@@ -321,6 +324,8 @@ model ClassGroup {
   startTime  String
   endTime    String
   capacity   Int      @default(20)
+  coach      User?    @relation(fields: [coachId], references: [id], onDelete: SetNull)
+  coachId    String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -344,6 +349,9 @@ model ClassSession {
   classGroup   ClassGroup   @relation(fields: [classGroupId], references: [id], onDelete: Cascade)
   classGroupId String
   date         DateTime
+  objective    String?
+  taught       String?
+  notes        String?
   createdAt    DateTime     @default(now())
 
   attendances  Attendance[]
@@ -358,6 +366,8 @@ model Attendance {
   classSession   ClassSession      @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
   classSessionId String
   status         AttendanceStatus  @default(PRESENTE)
+  learned        String?
+  toStrengthen   String?
   createdAt      DateTime          @default(now())
 
   @@unique([clientId, classSessionId])
