@@ -4,6 +4,9 @@ import { markAsPaid } from "./actions";
 import { CASH_DISTRIBUTION, PLAN_LABEL, PLAN_MONTHS, getPlanPrice } from "@/lib/pricing";
 import { EXPENSE_CATEGORY_LABEL } from "@/lib/expenses";
 import { getEffectiveStatus } from "@/lib/status";
+import { BRAND, Card, KpiCard } from "@/components/dashboard-widgets";
+import { FinanceChart, MoneyDonut, shortMoney } from "@/components/finance-widgets";
+import { DASH_PROGRAMS } from "@/lib/dashboard";
 
 const PROGRAM_LABEL: Record<string, string> = {
   DESQBRO_BEBES: "desQbro Bebés",
@@ -35,9 +38,9 @@ function money(n: number) {
 export default async function FinancieroPage({
   searchParams,
 }: {
-  searchParams: Promise<{ programa?: string }>;
+  searchParams: Promise<{ programa?: string; periodo?: string }>;
 }) {
-  const { programa } = await searchParams;
+  const { programa, periodo } = await searchParams;
   const selectedProgram = programa && programa in PROGRAM_LABEL ? programa : Object.keys(PROGRAM_LABEL)[0];
   const today = new Date();
   const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -88,14 +91,69 @@ export default async function FinancieroPage({
   const egresosPorCategoriaOrdenados = Object.entries(egresosPorCategoria).sort((a, b) => b[1] - a[1]);
   const maxEgresoCategoria = Math.max(...egresosPorCategoriaOrdenados.map(([, v]) => v), 1);
 
-  const cards = [
-    { label: "Recaudado este mes", value: money(recaudadoMes), color: "#166534" },
-    { label: "Egresos este mes", value: money(egresosMes), color: "#dc2626" },
-    { label: "Utilidad neta del mes", value: money(utilidadNeta), color: utilidadNeta >= 0 ? "#166534" : "#dc2626" },
-    { label: "Recaudado histórico", value: money(recaudadoTotal), color: "#3d0f30" },
-    { label: "Por cobrar (vigente)", value: money(pendiente), color: "#92400e" },
-    { label: "Vencido", value: money(vencido), color: "#dc2626" },
-  ];
+
+  // ── Centro de control financiero ─────────────────────────────────────────
+  const period = periodo === "mes" || periodo === "anio" ? periodo : "12m";
+  const PERIOD_LABEL: Record<string, string> = { "12m": "Últimos 12 meses", mes: "Este mes", anio: "Este año" };
+  const periodStart =
+    period === "mes"
+      ? new Date(today.getFullYear(), today.getMonth(), 1)
+      : period === "anio"
+        ? new Date(today.getFullYear(), 0, 1)
+        : new Date(today.getFullYear(), today.getMonth() - 11, 1);
+  const spanMs = today.getTime() - periodStart.getTime();
+  const prevStart = new Date(periodStart.getTime() - spanMs);
+
+  const expenseHistory = await prisma.expense.findMany({ where: { date: { gte: new Date(today.getFullYear() - 2, 0, 1) } }, orderBy: { date: "desc" } });
+  const allExpenseAgg = await prisma.expense.aggregate({ _sum: { amount: true }, _min: { date: true } });
+
+  const paidList = payments.filter((p) => p.status === "PAGADO" && p.paidAt);
+  const sumPaid = (from: Date, to: Date) => paidList.filter((p) => p.paidAt! >= from && p.paidAt! < to).reduce((a, p) => a + Number(p.amount), 0);
+  const sumExp = (from: Date, to: Date) => expenseHistory.filter((e) => e.date >= from && e.date < to).reduce((a, e) => a + Number(e.amount), 0);
+  const endNow = new Date(today.getTime() + 1);
+  const ingresosP = sumPaid(periodStart, endNow);
+  const ingresosPrev = sumPaid(prevStart, periodStart);
+  const gastosP = sumExp(periodStart, endNow);
+  const gastosPrev = sumExp(prevStart, periodStart);
+  const utilidadP = ingresosP - gastosP;
+  const utilidadPrev = ingresosPrev - gastosPrev;
+  const pct = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null);
+  const tone = (d: number | null, goodWhenUp: boolean): "up" | "down" | "neutral" => (d === null || d === 0 ? "neutral" : (d > 0) === goodWhenUp ? "up" : "down");
+  const deltaText = (d: number | null) => (d === null ? "Sin periodo anterior para comparar" : `${d > 0 ? "↑ +" : d < 0 ? "↓ " : ""}${d}% vs periodo anterior`);
+  const dIng = pct(ingresosP, ingresosPrev);
+  const dGas = pct(gastosP, gastosPrev);
+  const dUti = utilidadPrev > 0 ? pct(utilidadP, utilidadPrev) : null;
+
+  const monthSeries = Array.from({ length: 12 }, (_, i) => {
+    const start = new Date(today.getFullYear(), today.getMonth() - 11 + i, 1);
+    const end = new Date(today.getFullYear(), today.getMonth() - 10 + i, 1);
+    return { month: start.getMonth(), income: sumPaid(start, end), expense: sumExp(start, end) };
+  });
+
+  const incomeByProgramP: Record<string, number> = {};
+  for (const pay of paidList) {
+    if (pay.paidAt! >= periodStart && pay.paidAt! < endNow) {
+      incomeByProgramP[pay.subscription.program] = (incomeByProgramP[pay.subscription.program] ?? 0) + Number(pay.amount);
+    }
+  }
+  const donutItems = DASH_PROGRAMS.map((d) => ({ key: d.key, label: d.label, color: d.color, value: incomeByProgramP[d.key] ?? 0 }));
+
+  type Tx = { date: Date; concept: string; program: string; kind: "Ingreso" | "Gasto"; amount: number; paid: boolean };
+  const txs: Tx[] = [
+    ...paidList.slice(-12).map((p) => ({ date: p.paidAt!, concept: p.concept, program: PROGRAM_LABEL[p.subscription.program], kind: "Ingreso" as const, amount: Number(p.amount), paid: true })),
+    ...expenseHistory.slice(0, 12).map((e) => ({ date: e.date, concept: e.concept, program: EXPENSE_CATEGORY_LABEL[e.category] ?? e.category, kind: "Gasto" as const, amount: Number(e.amount), paid: false })),
+  ]
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .slice(0, 8);
+
+  const carteraTotal = pendiente + vencido;
+  const nextDue = pendingPayments.filter((p) => p.dueDate >= today).slice(0, 4);
+  const activeSubs = await prisma.programSubscription.findMany({ where: { status: { not: "INACTIVO" } }, select: { status: true, dueDate: true } });
+  const alDiaPct = activeSubs.length ? Math.round((activeSubs.filter((s) => getEffectiveStatus(s.status, s.dueDate, today) === "ACTIVO").length / activeSubs.length) * 100) : 0;
+
+  // Dinero disponible real: caja acumulada menos el dinero recibido por servicios que aún debemos prestar.
+  const cajaAcumulada = recaudadoTotal - Number(allExpenseAgg._sum.amount ?? 0);
+
 
   // Caja anticipada: dinero ya recibido de planes trimestrales/semestrales
   // que corresponde a meses futuros aún no "consumidos".
@@ -161,37 +219,115 @@ export default async function FinancieroPage({
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <h1 style={{ margin: 0 }}>Financiero</h1>
-          <p style={{ color: "#64748b", marginTop: 4 }}>Recaudo, cuotas pendientes e ingresos por programa.</p>
-        </div>
-        <Link
-          href="/financiero/egresos"
-          style={{
-            background: "#ffc814",
-            color: "#3d0f30",
-            padding: "0.6rem 1rem",
-            borderRadius: 8,
-            textDecoration: "none",
-            fontSize: "0.9rem",
-            fontWeight: 700,
-          }}
-        >
-          Ver Egresos →
-        </Link>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginTop: 24 }}>
-        {cards.map((c) => (
-          <div key={c.label} style={{ background: "#fff", borderRadius: 12, padding: "1.25rem", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }}>
-            <div style={{ fontSize: "0.85rem", color: "#64748b" }}>{c.label}</div>
-            <div style={{ fontSize: "1.6rem", fontWeight: 700, color: c.color }}>{c.value}</div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 16, background: "#1C6FA8", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.8rem" }}>💼</div>
+          <div>
+            <h1 style={{ margin: 0, color: BRAND.plumDark }}>Finanzas</h1>
+            <p style={{ color: "#64748b", margin: "2px 0 0" }}>Controla el flujo financiero de tu club</p>
           </div>
-        ))}
+        </div>
+        <div style={{ display: "flex", gap: 6, background: "#fff", padding: 4, borderRadius: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }}>
+          {Object.entries(PERIOD_LABEL).map(([k, label]) => (
+            <Link key={k} href={`/financiero?periodo=${k}`} style={{ padding: "0.4rem 0.8rem", borderRadius: 9, fontSize: "0.85rem", fontWeight: 600, textDecoration: "none", background: period === k ? "#1C6FA8" : "transparent", color: period === k ? "#fff" : "#334155" }}>
+              {label}
+            </Link>
+          ))}
+        </div>
       </div>
 
-      <h2 style={{ fontSize: "1.1rem", marginTop: 32 }}>Estado de pago por programa</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 16, marginTop: 20 }}>
+        <KpiCard icon="$" color="#16a34a" tint="#dcfce7" value={money(ingresosP)} label="Ingresos del periodo" sub={deltaText(dIng)} subTone={tone(dIng, true)} />
+        <KpiCard icon="💳" color="#1C6FA8" tint="#dbeafe" value={money(gastosP)} label="Gastos del periodo" sub={deltaText(dGas)} subTone={tone(dGas, false)} />
+        <KpiCard icon="⚖️" color="#7D1F83" tint="#f3e8ff" value={money(utilidadP)} label="Utilidad neta" sub={deltaText(dUti)} subTone={tone(dUti, true)} />
+        <KpiCard icon="🤝" color="#f59e0b" tint="#fef3c7" value={money(carteraTotal)} label="Cartera pendiente" sub={vencido > 0 ? `${money(vencido)} ya vencido` : "Sin cartera vencida"} subTone={vencido > 0 ? "down" : "up"} />
+      </div>
+
+      <div style={{ marginTop: 16, borderRadius: 18, padding: "1.1rem 1.4rem", background: "linear-gradient(120deg, #3d0f30 0%, #5B1542 60%, #7D1F83 100%)", color: "#fff", display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+        <div>
+          <div style={{ fontSize: "0.85rem", opacity: 0.85 }}>💰 Dinero disponible real</div>
+          <div style={{ fontSize: "2rem", fontWeight: 800, color: BRAND.lime }}>{money(cajaAcumulada - totalAdvance)}</div>
+          <div style={{ fontSize: "0.78rem", opacity: 0.8, maxWidth: 520 }}>
+            Lo que realmente puedes usar: todo lo cobrado ({money(recaudadoTotal)}) menos los egresos registrados ({money(Number(allExpenseAgg._sum.amount ?? 0))}) y menos el recaudo anticipado ({money(totalAdvance)}) que corresponde a meses que aún debes prestar.
+          </div>
+        </div>
+        <div style={{ fontSize: "0.78rem", opacity: 0.8, textAlign: "right" }}>
+          {allExpenseAgg._min.date ? `Egresos registrados desde el ${allExpenseAgg._min.date.toLocaleDateString("es-CO")}` : "Aún no hay egresos registrados"}
+          <br />
+          Caja acumulada: {money(cajaAcumulada)}
+        </div>
+      </div>
+
+      <div className="two-col-stack" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 16, marginTop: 16 }}>
+        <Card title="Resumen financiero" icon="📈">
+          <FinanceChart data={monthSeries} />
+        </Card>
+        <Card title="Ingresos por programa" icon="🍩" right={<span style={{ fontSize: "0.75rem", color: "#64748b" }}>{PERIOD_LABEL[period]}</span>}>
+          <MoneyDonut items={donutItems} total={ingresosP} />
+        </Card>
+      </div>
+
+      <div className="two-col-stack" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 16, marginTop: 16 }}>
+        <Card title="Detalle de transacciones" icon="🧾" right={<Link href="/financiero/egresos" style={{ fontSize: "0.8rem", color: "#1C6FA8", fontWeight: 600 }}>Ver egresos →</Link>}>
+          <div className="table-scroll">
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem" }}>
+              <thead>
+                <tr style={{ textAlign: "left", color: "#64748b" }}>
+                  <th style={th}>Fecha</th>
+                  <th style={th}>Concepto</th>
+                  <th style={th}>Programa / categoría</th>
+                  <th style={th}>Tipo</th>
+                  <th style={th}>Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {txs.length === 0 && (
+                  <tr><td colSpan={5} style={{ ...td, textAlign: "center", color: "#94a3b8" }}>Sin movimientos todavía.</td></tr>
+                )}
+                {txs.map((t, i) => (
+                  <tr key={i} style={{ borderTop: "1px solid #e2e8f0" }}>
+                    <td style={td}>{t.date.toLocaleDateString("es-CO")}</td>
+                    <td style={td}>{t.concept}</td>
+                    <td style={td}>{t.program}</td>
+                    <td style={{ ...td, color: t.kind === "Ingreso" ? "#16a34a" : "#dc2626", fontWeight: 700 }}>{t.kind}</td>
+                    <td style={td}>{money(t.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+        <Card title="Estado de cartera" icon="🤝">
+          <div style={{ fontSize: "1.9rem", fontWeight: 800, color: BRAND.plumDark }}>{shortMoney(carteraTotal)}</div>
+          <div style={{ color: "#64748b", fontSize: "0.85rem" }}>Pendiente por cobrar</div>
+          <div style={{ background: "#e2e8f0", borderRadius: 999, height: 10, overflow: "hidden", margin: "12px 0 6px" }}>
+            <div style={{ width: `${alDiaPct}%`, background: "#22a050", height: "100%" }} />
+          </div>
+          <div style={{ fontSize: "0.82rem", color: "#166534", fontWeight: 600 }}>✓ {alDiaPct}% de los planes al día</div>
+          <div style={{ marginTop: 12, fontSize: "0.8rem", fontWeight: 700, color: "#334155" }}>Vencimientos próximos</div>
+          {nextDue.length === 0 ? (
+            <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: 4 }}>No hay cuotas por vencer.</div>
+          ) : (
+            nextDue.map((p) => (
+              <div key={p.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", marginTop: 6 }}>
+                <span style={{ fontWeight: 700 }}>{shortMoney(Number(p.amount))}</span>
+                <span style={{ color: "#64748b" }}>{p.dueDate.toLocaleDateString("es-CO", { day: "numeric", month: "short" })} · {p.subscription.client.fullName.split(" ")[0]}</span>
+              </div>
+            ))
+          )}
+        </Card>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginTop: 16 }}>
+        <Link href="/clientes" style={{ ...actionBtn, background: "#1C6FA8" }}>💳 Registrar pago<small>Desde la ficha del niño</small></Link>
+        <Link href="/financiero/egresos" style={{ ...actionBtn, background: "#16a34a" }}>🧾 Registrar gasto<small>Nómina, escenarios, materiales…</small></Link>
+        <Link href="/reportes" style={{ ...actionBtn, background: "#7D1F83" }}>📊 Reportes financieros<small>Cierre de mes y Excel</small></Link>
+        <Link href="#cartera" style={{ ...actionBtn, background: "#f59e0b", color: "#3d0f30" }}>⏰ Cobrar cartera<small>Ver quién debe</small></Link>
+      </div>
+
+      <h2 style={{ fontSize: "1.1rem", marginTop: 36, color: BRAND.plumDark }}>Detalle por programa y caja</h2>
+
+      <h2 id="cartera" style={{ fontSize: "1.1rem", marginTop: 32 }}>Estado de pago por programa</h2>
       <form method="get" style={{ display: "flex", gap: 12, alignItems: "flex-end", marginTop: 12, flexWrap: "wrap" }}>
         <div>
           <label style={{ display: "block", fontSize: "0.85rem", marginBottom: 6, color: "#334155" }}>Programa</label>
@@ -519,3 +655,5 @@ export default async function FinancieroPage({
 
 const th: React.CSSProperties = { padding: "0.75rem 1rem", fontWeight: 600, color: "#334155" };
 const td: React.CSSProperties = { padding: "0.75rem 1rem", color: "#3d0f30" };
+
+const actionBtn: React.CSSProperties = { color: "#fff", borderRadius: 14, padding: "0.9rem 1.1rem", textDecoration: "none", fontWeight: 700, display: "flex", flexDirection: "column", gap: 2 };
