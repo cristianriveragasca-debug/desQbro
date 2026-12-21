@@ -236,3 +236,16 @@ a {
   .coach-shell { display: block; background: #fff; }
   .coach-main { padding: 0; max-width: none; }
 }
+
+/* Ficha de partido: ajuste a celular */
+.coach-main { min-width: 0; }
+@media (max-width: 899px) {
+  .coach-shell { grid-template-columns: minmax(0, 1fr); }
+  .sheet-row { flex-wrap: wrap; }
+  .sheet-cell { flex: 1 1 100% !important; width: auto !important; min-width: 0; border-right: none; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
+  .sheet-cell:last-child { border-bottom: none; }
+  .stat-tables { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .stat-table { font-size: 0.7rem; table-layout: fixed; }
+  .stat-table th, .stat-table td { padding: 2px 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .match-layout > * { min-width: 0; }
+}
