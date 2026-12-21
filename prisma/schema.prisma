@@ -88,6 +88,19 @@ enum ExpenseMethod {
   OTRO
 }
 
+enum MatchRole {
+  TITULAR
+  SUPLENTE
+}
+
+enum MatchEventType {
+  GOL_FAVOR
+  GOL_CONTRA
+  AMARILLA
+  ROJA
+  SUSTITUCION
+}
+
 enum LeadStatus {
   NUEVO
   CONTACTADO
@@ -159,6 +172,9 @@ model Client {
   messages      Message[]
   callUps       EventCallUp[]
   photo         ClientPhoto?
+  matchLineups   MatchLineup[]
+  matchEvents    MatchEvent[]   @relation("EventPlayer")
+  matchEventsOut MatchEvent[]   @relation("EventOut")
 }
 
 model ClientPhoto {
@@ -326,11 +342,14 @@ model ClassGroup {
   capacity   Int      @default(20)
   coach      User?    @relation(fields: [coachId], references: [id], onDelete: SetNull)
   coachId    String?
+  category   String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   enrollments Enrollment[]
   sessions    ClassSession[]
+  plans       SessionPlan[]
+  matches     Match[]
 }
 
 model Enrollment {
@@ -420,4 +439,66 @@ model Message {
   waMessageId  String?
   status       String    @default("PENDIENTE")
   createdAt    DateTime  @default(now())
+}
+
+model SessionPlan {
+  id           String     @id @default(cuid())
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id], onDelete: Cascade)
+  classGroupId String
+  date         DateTime
+  objective    String?
+  contentTypes String[]
+  warmup       String?
+  warmupMin    Int?
+  main         String?
+  mainMin      Int?
+  cooldown     String?
+  cooldownMin  Int?
+  observations String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([classGroupId, date])
+}
+
+model Match {
+  id           String     @id @default(cuid())
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id], onDelete: Cascade)
+  classGroupId String
+  competition  String?
+  rival        String
+  date         DateTime
+  time         String?
+  place        String?
+  problem      String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  lineups MatchLineup[]
+  events  MatchEvent[]
+}
+
+model MatchLineup {
+  id          String    @id @default(cuid())
+  match       Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  matchId     String
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  clientId    String
+  role        MatchRole
+  shirtNumber Int?
+
+  @@unique([matchId, clientId])
+}
+
+model MatchEvent {
+  id          String         @id @default(cuid())
+  match       Match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  matchId     String
+  type        MatchEventType
+  minute      Int?
+  client      Client?        @relation("EventPlayer", fields: [clientId], references: [id], onDelete: SetNull)
+  clientId    String?
+  outClient   Client?        @relation("EventOut", fields: [outClientId], references: [id], onDelete: SetNull)
+  outClientId String?
+  createdAt   DateTime       @default(now())
 }

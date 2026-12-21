@@ -26,7 +26,7 @@ export default async function CoachGroups() {
             <div key={g.id} style={{ background: "#fff", borderRadius: 16, boxShadow: "0 1px 4px rgba(0,0,0,0.08)", overflow: "hidden" }}>
               <div style={{ background: st.bg, color: st.fg, padding: "0.9rem 1.2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: "1.1rem", fontWeight: 800 }}>{st.icon} {g.name}</div>
+                  <div style={{ fontSize: "1.1rem", fontWeight: 800 }}>{st.icon} {g.name}{g.category ? ` · ${g.category}` : ""}</div>
                   <div style={{ fontSize: "0.82rem", opacity: 0.95 }}>
                     {st.label} · {DAY_LABELS[g.dayOfWeek]} {g.startTime}–{g.endTime} · {kids.length} niños{ages.length ? ` · ${Math.min(...ages)}–${Math.max(...ages)} años` : ""}
                   </div>

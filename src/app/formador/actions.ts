@@ -46,3 +46,35 @@ export async function saveCoachSession(formData: FormData) {
   revalidatePath("/asistencia");
   redirect(`/formador/sesion/${groupId}?fecha=${dateStr}&saved=1`);
 }
+
+const num = (v: FormDataEntryValue | null) => {
+  const n = parseInt(String(v ?? ""), 10);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+export async function saveSessionPlan(formData: FormData) {
+  const ctx = await getCoachContext();
+  const groupId = String(formData.get("classGroupId") ?? "");
+  const dateStr = String(formData.get("date") ?? "");
+  if (!groupId || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+  if (!(await canAccessGroup(ctx, groupId))) redirect("/formador");
+  const date = new Date(`${dateStr}T00:00:00`);
+  const data = {
+    objective: text(formData.get("objective")),
+    contentTypes: formData.getAll("contentTypes").map(String).filter((c) => ["FISICO_MOTRIZ", "TECNICA", "TACTICA", "TEORICA"].includes(c)),
+    warmup: text(formData.get("warmup")),
+    warmupMin: num(formData.get("warmupMin")),
+    main: text(formData.get("main")),
+    mainMin: num(formData.get("mainMin")),
+    cooldown: text(formData.get("cooldown")),
+    cooldownMin: num(formData.get("cooldownMin")),
+    observations: text(formData.get("observations")),
+  };
+  await prisma.sessionPlan.upsert({
+    where: { classGroupId_date: { classGroupId: groupId, date } },
+    update: data,
+    create: { classGroupId: groupId, date, ...data },
+  });
+  revalidatePath("/formador/planificacion");
+  redirect(`/formador/planificacion/${groupId}?fecha=${dateStr}&saved=1`);
+}

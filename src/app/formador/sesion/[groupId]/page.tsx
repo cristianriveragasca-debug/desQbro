@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { DAY_LABELS } from "@/lib/schedule";
 import { bogotaToday, canAccessGroup, getCoachContext, PROGRAM_STYLE } from "@/lib/coach";
 import { saveCoachSession } from "../../actions";
+import { CONTENT_TYPES } from "@/lib/session-plan";
 
 export default async function CoachSessionPage({
   params,
@@ -28,6 +29,7 @@ export default async function CoachSessionPage({
     where: { classGroupId_date: { classGroupId: groupId, date: new Date(`${dateStr}T00:00:00`) } },
     include: { attendances: true },
   });
+  const plan = await prisma.sessionPlan.findUnique({ where: { classGroupId_date: { classGroupId: groupId, date: new Date(`${dateStr}T00:00:00`) } } });
   const byClient = new Map(session?.attendances.map((a) => [a.clientId, a]) ?? []);
   const kids = [...group.enrollments].sort((a, b) => a.client.fullName.localeCompare(b.client.fullName));
   const st = PROGRAM_STYLE[group.program];
@@ -46,6 +48,24 @@ export default async function CoachSessionPage({
       <form action={saveCoachSession} style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 14 }}>
         <input type="hidden" name="classGroupId" value={groupId} />
         <input type="hidden" name="date" value={dateStr} />
+
+        <section style={{ ...box, background: "#faf7fb" }}>
+          <h2 style={h2}>Lo que planificaste</h2>
+          {plan ? (
+            <div style={{ fontSize: "0.88rem", color: "#334155", display: "flex", flexDirection: "column", gap: 4 }}>
+              {plan.objective && <div><strong>Objetivo:</strong> {plan.objective}</div>}
+              {plan.contentTypes.length > 0 && <div><strong>Contenidos:</strong> {plan.contentTypes.map((c) => CONTENT_TYPES[c] ?? c).join(" · ")}</div>}
+              {plan.warmup && <div><strong>Calentamiento{plan.warmupMin ? ` (${plan.warmupMin}')` : ""}:</strong> {plan.warmup}</div>}
+              {plan.main && <div><strong>Parte central{plan.mainMin ? ` (${plan.mainMin}')` : ""}:</strong> {plan.main}</div>}
+              {plan.cooldown && <div><strong>Vuelta a la calma{plan.cooldownMin ? ` (${plan.cooldownMin}')` : ""}:</strong> {plan.cooldown}</div>}
+              <div style={{ color: "#64748b" }}>Registra abajo lo que realmente pasó y qué cambió respecto al plan.</div>
+            </div>
+          ) : (
+            <div style={{ fontSize: "0.88rem", color: "#92400e" }}>
+              Esta clase no estaba planificada. <Link href={`/formador/planificacion/${groupId}?fecha=${dateStr}`} style={{ color: "#5B1542", fontWeight: 700 }}>Planificarla →</Link>
+            </div>
+          )}
+        </section>
 
         <section style={box}>
           <h2 style={h2}>1. ¿Qué enseñaste hoy?</h2>

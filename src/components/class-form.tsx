@@ -8,6 +8,7 @@ type ClassFormValues = {
   endTime: string;
   capacity: number;
   coachId: string | null;
+  category: string | null;
 };
 
 export function ClassForm({
@@ -58,6 +59,20 @@ export function ClassForm({
 
       <Field label="Cupo máximo">
         <input name="capacity" type="number" min={1} defaultValue={defaultValues?.capacity ?? 20} style={input} />
+      </Field>
+
+      <Field label="Categoría (opcional)">
+        <input name="category" defaultValue={defaultValues?.category ?? ""} style={input} placeholder="Ej: Sub 5, Sub 7" list="categorias" />
+        <datalist id="categorias">
+          <option value="Sub 3" />
+          <option value="Sub 4" />
+          <option value="Sub 5" />
+          <option value="Sub 6" />
+          <option value="Sub 7" />
+          <option value="Sub 9" />
+          <option value="Sub 11" />
+          <option value="Sub 13" />
+        </datalist>
       </Field>
 
       <Field label="Formador a cargo">

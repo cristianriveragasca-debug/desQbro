@@ -27,6 +27,7 @@ function buildData(formData: FormData) {
     endTime,
     capacity,
     coachId: String(formData.get("coachId") ?? "") || null,
+    category: String(formData.get("category") ?? "").trim() || null,
   };
 }
 
