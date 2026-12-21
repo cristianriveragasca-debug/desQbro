@@ -20,10 +20,11 @@ export function CoachNav({ name, role, isAdmin = false }: { name: string; role: 
   return (
     <aside className="coach-side">
       <div className="coach-brand">
-        <div style={{ fontSize: "1.5rem", fontWeight: 800 }}>
-          des<span style={{ color: "#C1F600" }}>Q</span>bro
+        <div style={{ background: "#fff", borderRadius: 12, padding: "0.5rem 0.7rem", display: "inline-block" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.jpeg" alt="desQbro" style={{ height: 38, width: "auto", display: "block" }} />
         </div>
-        <div style={{ fontSize: "0.7rem", opacity: 0.85 }}>Jugar, aprender y transformar</div>
+        <div style={{ fontSize: "0.72rem", opacity: 0.9, marginTop: 6 }}>Jugar, aprender y transformar</div>
       </div>
       <nav className="coach-links">
         {ITEMS.map((i) =>
