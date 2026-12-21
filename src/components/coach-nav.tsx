@@ -14,7 +14,7 @@ const ITEMS: { href: string; label: string; icon: string; enabled: boolean }[] =
   { href: "#", label: "Comunidad", icon: "🤝", enabled: false },
 ];
 
-export function CoachNav({ name, role }: { name: string; role: string }) {
+export function CoachNav({ name, role, isAdmin = false }: { name: string; role: string; isAdmin?: boolean }) {
   const path = usePathname();
   const active = (href: string) => (href === "/formador" ? path === href : path.startsWith(href));
   return (
@@ -41,6 +41,12 @@ export function CoachNav({ name, role }: { name: string; role: string }) {
           )
         )}
       </nav>
+      {isAdmin && (
+        <Link href="/" className="coach-link" style={{ background: "rgba(255,255,255,0.15)" }}>
+          <span>←</span>
+          Volver al panel CEO
+        </Link>
+      )}
       <div className="coach-user">
         <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{name}</div>
         <div style={{ fontSize: "0.75rem", opacity: 0.8, marginBottom: 8 }}>{role}</div>

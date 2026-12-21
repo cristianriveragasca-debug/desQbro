@@ -5,7 +5,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   const ctx = await getCoachContext();
   return (
     <div className="coach-shell">
-      <CoachNav name={ctx.name} role={ctx.isCoach ? "Formador desQbro" : "Vista de administrador"} />
+      <CoachNav name={ctx.name} role={ctx.isCoach ? "Formador desQbro" : "Vista de administrador"} isAdmin={!ctx.isCoach} />
       <main className="coach-main">{children}</main>
     </div>
   );
