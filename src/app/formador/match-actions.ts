@@ -4,7 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canAccessGroup, getCoachContext } from "@/lib/coach";
-import { canPlayMatches } from "@/lib/session-plan";
+import { canPlayMatches, defaultFormat, MATCH_FORMATS } from "@/lib/session-plan";
+
+const fmt = (v: FormDataEntryValue | null, fallback: number) => { const n = parseInt(String(v ?? ""), 10); return MATCH_FORMATS.includes(n) ? n : fallback; };
 
 const text = (v: FormDataEntryValue | null) => String(v ?? "").trim() || null;
 const int = (v: FormDataEntryValue | null) => {
@@ -38,6 +40,7 @@ export async function createMatch(formData: FormData) {
       date: new Date(`${dateStr}T00:00:00`),
       time: text(formData.get("time")),
       place: text(formData.get("place")),
+      format: fmt(formData.get("format"), defaultFormat(group?.category)),
     },
   });
   revalidatePath("/formador/partidos");
@@ -48,6 +51,8 @@ export async function saveMatch(formData: FormData) {
   const matchId = String(formData.get("matchId") ?? "");
   const match = await loadMatch(matchId);
   const rival = text(formData.get("rival")) ?? match.rival;
+  const format = fmt(formData.get("format"), match.format);
+  let titularesCount = 0;
   const dateStr = isoDate(formData.get("date"));
   await prisma.match.update({
     where: { id: matchId },
@@ -58,6 +63,7 @@ export async function saveMatch(formData: FormData) {
       time: text(formData.get("time")),
       place: text(formData.get("place")),
       problem: text(formData.get("problem")),
+      format,
     },
   });
 
@@ -65,14 +71,16 @@ export async function saveMatch(formData: FormData) {
   for (const e of enrollments) {
     const role = String(formData.get(`role_${e.clientId}`) ?? "");
     if (role === "TITULAR" || role === "SUPLENTE") {
+      // No pueden ser más titulares que el formato (fútbol 5, 7, 9 u 11); el resto pasa a suplente
+      const finalRole = role === "TITULAR" && ++titularesCount > format ? "SUPLENTE" : role;
       const shirtNumber = int(formData.get(`shirt_${e.clientId}`));
       const fl = (v: FormDataEntryValue | null) => { const n = parseFloat(String(v ?? "")); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null; };
-      const posX = role === "TITULAR" ? fl(formData.get(`posx_${e.clientId}`)) : null;
-      const posY = role === "TITULAR" ? fl(formData.get(`posy_${e.clientId}`)) : null;
+      const posX = finalRole === "TITULAR" ? fl(formData.get(`posx_${e.clientId}`)) : null;
+      const posY = finalRole === "TITULAR" ? fl(formData.get(`posy_${e.clientId}`)) : null;
       await prisma.matchLineup.upsert({
         where: { matchId_clientId: { matchId, clientId: e.clientId } },
-        update: { role, shirtNumber, posX, posY },
-        create: { matchId, clientId: e.clientId, role, shirtNumber, posX, posY },
+        update: { role: finalRole, shirtNumber, posX, posY },
+        create: { matchId, clientId: e.clientId, role: finalRole, shirtNumber, posX, posY },
       });
     } else {
       await prisma.matchLineup.deleteMany({ where: { matchId, clientId: e.clientId } });

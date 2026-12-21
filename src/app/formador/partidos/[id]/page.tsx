@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { canAccessGroup, getCoachContext } from "@/lib/coach";
-import { EVENT_LABEL } from "@/lib/session-plan";
+import { EVENT_LABEL, MATCH_FORMATS } from "@/lib/session-plan";
 import { MatchBoard } from "@/components/match-board";
 import { PrintButton } from "@/components/print-button";
 import { addMatchEvent, deleteMatch, deleteMatchEvent, saveMatch } from "../../match-actions";
@@ -107,11 +107,16 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
             <div className="sheet-cell" style={{ flex: 1 }}>FECHA: <input name="date" type="date" defaultValue={dateIso} /></div>
             <div className="sheet-cell" style={{ flex: 1 }}>HORA: <input name="time" type="time" defaultValue={match.time ?? ""} /></div>
             <div className="sheet-cell" style={{ flex: 1.3 }}>LUGAR: <input name="place" defaultValue={match.place ?? ""} /></div>
+            <div className="sheet-cell" style={{ flex: 1 }}>FORMATO:
+              <select name="format" defaultValue={match.format} style={{ font: "inherit", border: "1px solid #94a3b8", borderRadius: 6, padding: "2px 4px" }}>
+                {MATCH_FORMATS.map((f) => <option key={f} value={f}>Fútbol {f}</option>)}
+              </select>
+            </div>
           </div>
         </div>
 
         <div style={{ marginTop: 14, background: "#fff", border: "2px solid #1e293b", padding: "0.9rem" }}>
-          {kids.length === 0 ? <p style={{ color: "#94a3b8", margin: 0 }}>Este grupo no tiene niños inscritos.</p> : <MatchBoard initial={initial} />}
+          {kids.length === 0 ? <p style={{ color: "#94a3b8", margin: 0 }}>Este grupo no tiene niños inscritos.</p> : <MatchBoard initial={initial} format={match.format} />}
         </div>
       </form>
 

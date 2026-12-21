@@ -5,12 +5,16 @@ import { useRef, useState } from "react";
 type Role = "" | "TITULAR" | "SUPLENTE";
 type Player = { id: string; name: string; role: Role; shirt: string; x: number | null; y: number | null };
 
-// Posiciones por defecto: arquero primero, luego defensas, medio y delanteros (arco propio abajo)
-const SLOTS: [number, number][] = [
-  [50, 88], [25, 68], [75, 68], [50, 46], [25, 24], [75, 24], [50, 14], [50, 68], [25, 46], [75, 46], [50, 30],
-];
+// Posiciones por defecto según el formato (el arco propio está abajo; el arquero va primero)
+const FORMATIONS: Record<number, [number, number][]> = {
+  5: [[50, 88], [28, 62], [72, 62], [30, 26], [70, 26]],
+  7: [[50, 88], [30, 70], [70, 70], [20, 46], [50, 46], [80, 46], [50, 18]],
+  9: [[50, 88], [20, 72], [50, 72], [80, 72], [20, 48], [50, 48], [80, 48], [32, 22], [68, 22]],
+  11: [[50, 88], [18, 70], [39, 72], [61, 72], [82, 70], [30, 50], [50, 46], [70, 50], [25, 24], [50, 18], [75, 24]],
+};
 
-function assignSlots(players: Player[]): Player[] {
+function assignSlots(players: Player[], format: number): Player[] {
+  const SLOTS = FORMATIONS[format] ?? FORMATIONS[7];
   const used = players.filter((p) => p.role === "TITULAR" && p.x != null).map((p) => `${p.x},${p.y}`);
   const free = SLOTS.filter((s) => !used.includes(`${s[0]},${s[1]}`));
   return players.map((p) => {
@@ -22,13 +26,13 @@ function assignSlots(players: Player[]): Player[] {
   });
 }
 
-export function MatchBoard({ initial }: { initial: Player[] }) {
-  const [players, setPlayers] = useState<Player[]>(() => assignSlots(initial));
+export function MatchBoard({ initial, format }: { initial: Player[]; format: number }) {
+  const [players, setPlayers] = useState<Player[]>(() => assignSlots(initial, format));
   const [drag, setDrag] = useState<string | null>(null);
   const pitch = useRef<HTMLDivElement>(null);
 
   const update = (id: string, patch: Partial<Player>) =>
-    setPlayers((prev) => assignSlots(prev.map((p) => (p.id === id ? { ...p, ...patch, ...(patch.role && patch.role !== "TITULAR" ? { x: null, y: null } : {}) } : p))));
+    setPlayers((prev) => assignSlots(prev.map((p) => (p.id === id ? { ...p, ...patch, ...(patch.role && patch.role !== "TITULAR" ? { x: null, y: null } : {}) } : p)), format));
 
   function move(e: React.PointerEvent) {
     if (!drag || !pitch.current) return;
@@ -90,7 +94,7 @@ export function MatchBoard({ initial }: { initial: Player[] }) {
                 <input value={p.shirt} onChange={(e) => update(p.id, { shirt: e.target.value.replace(/\D/g, "").slice(0, 2) })} placeholder="No." title="Número de camiseta" inputMode="numeric" style={{ ...inp, width: 52 }} />
                 <select value={p.role} onChange={(e) => update(p.id, { role: e.target.value as Role })} style={{ ...inp, width: 118 }}>
                   <option value="">No convocado</option>
-                  <option value="TITULAR">Titular</option>
+                  <option value="TITULAR" disabled={p.role !== "TITULAR" && titulares.length >= format}>Titular{p.role !== "TITULAR" && titulares.length >= format ? " (completo)" : ""}</option>
                   <option value="SUPLENTE">Suplente</option>
                 </select>
               </div>
@@ -100,7 +104,7 @@ export function MatchBoard({ initial }: { initial: Player[] }) {
             <strong>Suplentes ({suplentes.length}):</strong>{" "}
             {suplentes.length ? suplentes.map((s) => `${s.shirt || "?"} ${s.name.split(" ")[0]}`).join(" · ") : "—"}
             <br />
-            <strong>Titulares:</strong> {titulares.length}
+            <strong>Titulares:</strong> {titulares.length} / {format} (fútbol {format})
           </div>
         </div>
       </div>

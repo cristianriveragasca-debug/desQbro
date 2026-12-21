@@ -470,6 +470,7 @@ model Match {
   date         DateTime
   time         String?
   place        String?
+  format       Int        @default(7)
   problem      String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt

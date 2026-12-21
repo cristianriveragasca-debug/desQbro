@@ -16,3 +16,10 @@ export const EVENT_LABEL: Record<string, string> = {
   ROJA: "🟥 Tarjeta roja",
   SUSTITUCION: "🔄 Sustitución",
 };
+
+// Formato de juego: fútbol 5, 7, 9 u 11 (jugadores titulares, incluido el arquero)
+export const MATCH_FORMATS = [5, 7, 9, 11];
+export function defaultFormat(category: string | null | undefined) {
+  const n = parseInt(String(category ?? "").replace(/\D/g, ""), 10);
+  return MATCH_FORMATS.includes(n) ? n : 7;
+}
