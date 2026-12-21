@@ -66,10 +66,13 @@ export async function saveMatch(formData: FormData) {
     const role = String(formData.get(`role_${e.clientId}`) ?? "");
     if (role === "TITULAR" || role === "SUPLENTE") {
       const shirtNumber = int(formData.get(`shirt_${e.clientId}`));
+      const fl = (v: FormDataEntryValue | null) => { const n = parseFloat(String(v ?? "")); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null; };
+      const posX = role === "TITULAR" ? fl(formData.get(`posx_${e.clientId}`)) : null;
+      const posY = role === "TITULAR" ? fl(formData.get(`posy_${e.clientId}`)) : null;
       await prisma.matchLineup.upsert({
         where: { matchId_clientId: { matchId, clientId: e.clientId } },
-        update: { role, shirtNumber },
-        create: { matchId, clientId: e.clientId, role, shirtNumber },
+        update: { role, shirtNumber, posX, posY },
+        create: { matchId, clientId: e.clientId, role, shirtNumber, posX, posY },
       });
     } else {
       await prisma.matchLineup.deleteMany({ where: { matchId, clientId: e.clientId } });

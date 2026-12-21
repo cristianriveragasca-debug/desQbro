@@ -486,6 +486,8 @@ model MatchLineup {
   clientId    String
   role        MatchRole
   shirtNumber Int?
+  posX        Float?
+  posY        Float?
 
   @@unique([matchId, clientId])
 }
