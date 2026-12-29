@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { bogotaToday, canAccessGroup, getCoachContext } from "@/lib/coach";
-import { CONTENT_TYPES } from "@/lib/session-plan";
+import { planKey, planningOf } from "@/lib/planning";
 import { DrillBoard } from "@/components/drill-board";
 import { PrintButton } from "@/components/print-button";
 import { saveSessionPlan } from "../../actions";
@@ -23,16 +23,19 @@ export default async function PlanSessionPage({ params, searchParams }: { params
   const weekly: Record<string, string | null | undefined> = { FISICO_MOTRIZ: plan?.fisico, TECNICA: plan?.tecnica, TACTICA: plan?.tactica, TEORICA: plan?.teorica };
   const total = (plan?.warmupMin ?? 0) + (plan?.mainMin ?? 0) + (plan?.cooldownMin ?? 0);
 
-  const sections = [
-    { key: "warmup", title: "CALENTAMIENTO", ph: "Ej: Charla breve, circuito de relevos, movilidad", v: plan?.warmup, m: plan?.warmupMin, g: plan?.warmupGraphic },
-    { key: "main", title: "PARTE CENTRAL", ph: "Ej: 1. Conducción hasta el platillo · 2. Juego 1 vs 1 · 3. Fútbol reducido 3 vs 3", v: plan?.main, m: plan?.mainMin, g: plan?.mainGraphic },
-    { key: "cooldown", title: "VUELTA A LA CALMA", ph: "Ej: Estiramiento, charla de cierre", v: plan?.cooldown, m: plan?.cooldownMin, g: plan?.cooldownGraphic },
-  ];
+  const cfg = planningOf(group.program);
+  const labels = Object.fromEntries(cfg.contents.map(([, type, label]) => [type, label]));
+  const values = {
+    warmup: { v: plan?.warmup, m: plan?.warmupMin, g: plan?.warmupGraphic },
+    main: { v: plan?.main, m: plan?.mainMin, g: plan?.mainGraphic },
+    cooldown: { v: plan?.cooldown, m: plan?.cooldownMin, g: plan?.cooldownGraphic },
+  };
+  const sections = cfg.sections.map((s) => ({ ...s, ...values[s.key] }));
 
   return (
     <div>
       <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-        <Link href={`/formador/planificacion?cat=${encodeURIComponent(group.category?.trim() || group.name)}`} style={{ color: "#5B1542", fontSize: "0.85rem", fontWeight: 600 }}>← Plan semanal</Link>
+        <Link href={`/formador/planificacion?cat=${encodeURIComponent(planKey(group))}`} style={{ color: "#5B1542", fontSize: "0.85rem", fontWeight: 600 }}>← Plan semanal</Link>
         <PrintButton label="🖨 Imprimir ficha" />
       </div>
       {saved && <div className="no-print" style={{ background: "#dcfce7", color: "#166534", padding: "0.6rem 0.9rem", borderRadius: 10, marginBottom: 10, fontWeight: 600 }}>✓ Ficha guardada.</div>}
@@ -47,21 +50,21 @@ export default async function PlanSessionPage({ params, searchParams }: { params
               <img src="/logo.jpeg" alt="desQbro" style={{ height: 46, width: "auto" }} />
             </div>
             <div className="sheet-cell" style={{ flex: 1, flexDirection: "column", justifyContent: "center", textAlign: "center", gap: 2 }}>
-              <span style={{ fontSize: "0.8rem" }}>FÚTBOL FORMATIVO</span>
-              <span style={{ fontSize: "1.05rem" }}>FICHA DE SESIÓN DE ENTRENAMIENTO</span>
+              <span style={{ fontSize: "0.8rem" }}>{cfg.discipline.toUpperCase()}</span>
+              <span style={{ fontSize: "1.05rem" }}>{cfg.sheetTitle}</span>
             </div>
             <div className="sheet-cell" style={{ justifyContent: "center", minWidth: 110 }}>SESIÓN No. {previous + 1}</div>
           </div>
           <div className="sheet-row">
             <div className="sheet-cell" style={{ flex: 1 }}>CATEGORÍA: {group.category ?? group.name}</div>
             <div className="sheet-cell" style={{ flex: 1 }}>HORA: {group.startTime}</div>
-            <div className="sheet-cell" style={{ flex: 1 }}>No. DEPORTISTAS: <input name="athletes" type="number" min={0} max={60} defaultValue={plan?.athletes ?? group._count.enrollments} aria-label="Número de deportistas" style={{ width: 70, padding: 4, font: "inherit", textAlign: "center" }} /></div>
+            <div className="sheet-cell" style={{ flex: 1 }}>{cfg.athletes}: <input name="athletes" type="number" min={0} max={60} defaultValue={plan?.athletes ?? group._count.enrollments} aria-label="Número de deportistas" style={{ width: 70, padding: 4, font: "inherit", textAlign: "center" }} /></div>
           </div>
           <div className="sheet-row">
             <div className="sheet-cell" style={{ flex: 1 }}>FECHA: {date.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })}</div>
             <div className="sheet-cell" style={{ flex: 2, flexWrap: "wrap" }}>
               CONTENIDOS:
-              {Object.entries(CONTENT_TYPES).map(([k, label]) => (
+              {Object.entries(labels).map(([k, label]) => (
                 <label key={k} style={{ display: "flex", gap: 4, alignItems: "center", fontWeight: 500 }}>
                   <input type="checkbox" name="contentTypes" value={k} defaultChecked={plan?.contentTypes.includes(k) || !!weekly[k]} style={{ width: "auto" }} /> {label}
                 </label>
@@ -72,25 +75,25 @@ export default async function PlanSessionPage({ params, searchParams }: { params
             <div className="sheet-row">
               <div className="sheet-cell" style={{ flex: 1, flexWrap: "wrap", fontWeight: 500 }}>
                 <strong>Del plan semanal:</strong>
-                {Object.entries(weekly).filter(([, v]) => v).map(([k, v]) => <span key={k}>{CONTENT_TYPES[k]}: {v}.</span>)}
+                {Object.entries(weekly).filter(([, v]) => v).map(([k, v]) => <span key={k}>{labels[k]}: {v}.</span>)}
               </div>
             </div>
           )}
           <div className="sheet-title">OBJETIVO</div>
           <div className="sheet-row">
-            <textarea className="sheet-text" name="objective" rows={2} defaultValue={plan?.objective ?? ""} placeholder="Ej: Desarrollar la coordinación con énfasis en la conducción con empeine" />
+            <textarea className="sheet-text" name="objective" rows={2} defaultValue={plan?.objective ?? ""} placeholder={cfg.objective} />
           </div>
           {sections.map((s) => (
             <div key={s.key}>
               <div className="sheet-title">{s.title}</div>
               <div className="drill-grid">
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                  <div className="drill-head">TAREAS DEL ENTRENAMIENTO</div>
+                  <div className="drill-head">{cfg.tasks}</div>
                   <textarea className="sheet-text" name={s.key} rows={8} defaultValue={s.v ?? ""} placeholder={s.ph} style={{ flex: 1 }} />
                 </div>
                 <div>
                   <div className="drill-head">GRÁFICA</div>
-                  <div style={{ padding: 6 }}><DrillBoard name={`${s.key}Graphic`} initial={s.g} /></div>
+                  <div style={{ padding: 6 }}><DrillBoard name={`${s.key}Graphic`} initial={s.g} sport={cfg.sport} /></div>
                 </div>
                 <div>
                   <div className="drill-head">TIEMPO</div>

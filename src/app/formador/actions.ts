@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canAccessGroup, getCoachContext, groupsWhere } from "@/lib/coach";
+import { planKey } from "@/lib/planning";
 
 function status(v: FormDataEntryValue | null): "PRESENTE" | "AUSENTE" | "JUSTIFICADO" {
   return v === "AUSENTE" || v === "JUSTIFICADO" ? v : "PRESENTE";
@@ -66,8 +67,8 @@ export async function saveWeekPlan(formData: FormData) {
   const ctx = await getCoachContext();
   const cat = String(formData.get("cat") ?? "");
   const mondayStr = String(formData.get("monday") ?? "");
-  const groups = await prisma.classGroup.findMany({ where: groupsWhere(ctx), select: { id: true, name: true, category: true } });
-  const ids = new Set(groups.filter((g) => (g.category?.trim() || g.name) === cat).map((g) => g.id));
+  const groups = await prisma.classGroup.findMany({ where: groupsWhere(ctx), select: { id: true, name: true, category: true, program: true } });
+  const ids = new Set(groups.filter((g) => planKey(g) === cat).map((g) => g.id));
   if (!ids.size || !/^\d{4}-\d{2}-\d{2}$/.test(mondayStr)) redirect("/formador/planificacion");
 
   const days = formData.getAll("day").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 7);

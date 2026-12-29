@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { DAY_LABELS } from "@/lib/schedule";
 import { bogotaToday, canAccessGroup, getCoachContext, PROGRAM_STYLE } from "@/lib/coach";
 import { saveCoachSession } from "../../actions";
-import { CONTENT_TYPES } from "@/lib/session-plan";
+import { planningOf } from "@/lib/planning";
 
 export default async function CoachSessionPage({
   params,
@@ -54,10 +54,10 @@ export default async function CoachSessionPage({
           {plan ? (
             <div style={{ fontSize: "0.88rem", color: "#334155", display: "flex", flexDirection: "column", gap: 4 }}>
               {plan.objective && <div><strong>Objetivo:</strong> {plan.objective}</div>}
-              {plan.contentTypes.length > 0 && <div><strong>Contenidos:</strong> {plan.contentTypes.map((c) => CONTENT_TYPES[c] ?? c).join(" · ")}</div>}
-              {plan.warmup && <div><strong>Calentamiento{plan.warmupMin ? ` (${plan.warmupMin}')` : ""}:</strong> {plan.warmup}</div>}
+              {plan.contentTypes.length > 0 && <div><strong>Contenidos:</strong> {plan.contentTypes.map((c) => planningOf(group.program).contents.find(([, type]) => type === c)?.[2] ?? c).join(" · ")}</div>}
+              {plan.warmup && <div><strong>{planningOf(group.program).sections[0].title}{plan.warmupMin ? ` (${plan.warmupMin}')` : ""}:</strong> {plan.warmup}</div>}
               {plan.main && <div><strong>Parte central{plan.mainMin ? ` (${plan.mainMin}')` : ""}:</strong> {plan.main}</div>}
-              {plan.cooldown && <div><strong>Vuelta a la calma{plan.cooldownMin ? ` (${plan.cooldownMin}')` : ""}:</strong> {plan.cooldown}</div>}
+              {plan.cooldown && <div><strong>{planningOf(group.program).sections[2].title}{plan.cooldownMin ? ` (${plan.cooldownMin}')` : ""}:</strong> {plan.cooldown}</div>}
               <div style={{ color: "#64748b" }}>Registra abajo lo que realmente pasó y qué cambió respecto al plan.</div>
             </div>
           ) : (

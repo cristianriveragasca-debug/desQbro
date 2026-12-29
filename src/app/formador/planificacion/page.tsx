@@ -1,16 +1,10 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { DAY_LABELS } from "@/lib/schedule";
-import { bogotaToday, getCoachContext, groupsWhere, isoOf } from "@/lib/coach";
+import { bogotaToday, getCoachContext, groupsWhere, isoOf, PROGRAM_STYLE } from "@/lib/coach";
+import { planKey, planningOf } from "@/lib/planning";
 import { PrintButton } from "@/components/print-button";
 import { saveWeekPlan } from "../actions";
-
-const CONTENTS = [
-  ["fisico", "FÍSICO (MOTRIZ)"],
-  ["tecnica", "TÉCNICA"],
-  ["tactica", "TÁCTICA"],
-  ["teorica", "TEÓRICA"],
-] as const;
 
 export default async function PlanningWeek({ searchParams }: { searchParams: Promise<{ semana?: string; cat?: string; saved?: string }> }) {
   const { semana, cat, saved } = await searchParams;
@@ -22,11 +16,13 @@ export default async function PlanningWeek({ searchParams }: { searchParams: Pro
 
   // Un plan semanal por categoría: reúne las clases de todos los días de esa categoría
   const all = await prisma.classGroup.findMany({ where: groupsWhere(ctx), include: { coach: { select: { name: true } } }, orderBy: [{ startTime: "asc" }] });
-  const keyOf = (g: { category: string | null; name: string }) => g.category?.trim() || g.name;
-  const keys = [...new Set(all.map(keyOf))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+  const keys = [...new Set(all.map(planKey))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
   const key = cat && keys.includes(cat) ? cat : keys[0];
-  const groups = all.filter((g) => keyOf(g) === key);
+  const groups = all.filter((g) => planKey(g) === key);
   const ids = groups.map((g) => g.id);
+  const cfg = planningOf(groups[0]?.program ?? "");
+  const labelOf = (k: string) => `${PROGRAM_STYLE[k.split(":")[0]]?.icon ?? ""} ${k.slice(k.indexOf(":") + 1)}`;
+  const name = key ? key.slice(key.indexOf(":") + 1) : "";
 
   const plans = await prisma.sessionPlan.findMany({ where: { classGroupId: { in: ids }, date: { gte: days[0], lte: new Date(days[6].getTime() + 86399000) } } });
   const note = key ? await prisma.weekNote.findUnique({ where: { key_monday: { key, monday: days[0] } } }) : null;
@@ -62,7 +58,7 @@ export default async function PlanningWeek({ searchParams }: { searchParams: Pro
         <>
           <div className="no-print" style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "12px 0" }}>
             {keys.map((k) => (
-              <Link key={k} href={href(offset, k)} style={{ ...navBtn, ...(k === key ? { background: "#5B1542", color: "#fff" } : {}) }}>{k}</Link>
+              <Link key={k} href={href(offset, k)} style={{ ...navBtn, ...(k === key ? { background: "#5B1542", color: "#fff" } : {}) }}>{labelOf(k)}</Link>
             ))}
           </div>
           <div className="no-print" style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
@@ -93,7 +89,7 @@ export default async function PlanningWeek({ searchParams }: { searchParams: Pro
                     </div>
                     <div className="week-head">
                       <span>desQbro</span>
-                      <span style={{ fontSize: "0.8rem" }}>Fútbol Formativo</span>
+                      <span style={{ fontSize: "0.8rem" }}>{cfg.discipline}</span>
                       <span style={{ fontSize: "1.1rem" }}>PLAN SEMANAL</span>
                     </div>
                   </div>
@@ -106,7 +102,7 @@ export default async function PlanningWeek({ searchParams }: { searchParams: Pro
                   </colgroup>
                   <tbody>
                     <tr className="week-info">
-                      <td colSpan={3}>CATEGORÍA: {key}</td>
+                      <td colSpan={3}>CATEGORÍA: {name}</td>
                       <td colSpan={3}>FECHA: {range}</td>
                     </tr>
                     <tr className="week-info">
@@ -119,7 +115,7 @@ export default async function PlanningWeek({ searchParams }: { searchParams: Pro
                       <th colSpan={4}>CONTENIDOS</th>
                     </tr>
                     <tr>
-                      {CONTENTS.map(([k, label]) => <th key={k}>{label}</th>)}
+                      {cfg.contents.map(([k, , label]) => <th key={k}>{label.toUpperCase()}</th>)}
                     </tr>
                     {rows.map((r) => (
                       <tr key={r.iso}>
@@ -129,7 +125,7 @@ export default async function PlanningWeek({ searchParams }: { searchParams: Pro
                             {r.plan?.main ? "✓ Ver ficha" : "+ Ficha"}
                           </Link>
                         </th>
-                        {([["objective", "Objetivo"], ...CONTENTS] as const).map(([k, label]) => (
+                        {[["objective", "Objetivo"] as const, ...cfg.contents.map(([k, , label]) => [k, label] as const)].map(([k, label]) => (
                           <td key={k}>
                             <textarea name={`${k}_${r.iso}`} rows={3} defaultValue={r.plan?.[k] ?? ""} aria-label={`${label} ${DAY_LABELS[r.d.getUTCDay()]}`} />
                           </td>
