@@ -455,6 +455,7 @@ model SessionPlan {
   cooldown     String?
   cooldownMin  Int?
   observations String?
+  athletes     Int?
   fisico       String?
   tecnica      String?
   tactica      String?

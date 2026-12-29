@@ -55,7 +55,7 @@ export default async function PlanSessionPage({ params, searchParams }: { params
           <div className="sheet-row">
             <div className="sheet-cell" style={{ flex: 1 }}>CATEGORÍA: {group.category ?? group.name}</div>
             <div className="sheet-cell" style={{ flex: 1 }}>HORA: {group.startTime}</div>
-            <div className="sheet-cell" style={{ flex: 1 }}>No. DEPORTISTAS: {group._count.enrollments}</div>
+            <div className="sheet-cell" style={{ flex: 1 }}>No. DEPORTISTAS: <input name="athletes" type="number" min={0} max={60} defaultValue={plan?.athletes ?? group._count.enrollments} aria-label="Número de deportistas" style={{ width: 70, padding: 4, font: "inherit", textAlign: "center" }} /></div>
           </div>
           <div className="sheet-row">
             <div className="sheet-cell" style={{ flex: 1 }}>FECHA: {date.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })}</div>

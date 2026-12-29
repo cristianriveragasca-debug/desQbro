@@ -258,7 +258,7 @@ a {
 .week-table textarea { display: block; width: 100%; box-sizing: border-box; border: none; padding: 5px; font: inherit; resize: vertical; }
 .sheet-title { text-align: center; font-weight: 800; font-size: 0.85rem; padding: 4px; background: #f1f5f9; border-bottom: 2px solid #1e293b; }
 .sheet-text { width: 100%; box-sizing: border-box; border: none; padding: 0.6rem; font: inherit; font-size: 0.88rem; resize: vertical; }
-.drill-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 110px; border-bottom: 2px solid #1e293b; }
+.drill-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 100px; border-bottom: 2px solid #1e293b; }
 .drill-grid > * { border-right: 1px solid #1e293b; min-width: 0; }
 .drill-grid > *:last-child { border-right: none; }
 .drill-head { text-align: center; font-weight: 700; font-size: 0.75rem; padding: 3px; border-bottom: 1px solid #1e293b; }

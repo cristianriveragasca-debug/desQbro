@@ -104,6 +104,7 @@ export async function saveSessionPlan(formData: FormData) {
     cooldown: text(formData.get("cooldown")),
     cooldownMin: num(formData.get("cooldownMin")),
     observations: text(formData.get("observations")),
+    athletes: num(formData.get("athletes")),
     warmupGraphic: graphic(formData.get("warmupGraphic")),
     mainGraphic: graphic(formData.get("mainGraphic")),
     cooldownGraphic: graphic(formData.get("cooldownGraphic")),
