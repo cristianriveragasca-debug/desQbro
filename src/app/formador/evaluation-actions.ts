@@ -33,13 +33,18 @@ export async function saveEvaluation(formData: FormData) {
   }
   const data = {
     scores: JSON.stringify(scores),
-    weightKg: measure(formData.get("weightKg"), 2, 150),
-    heightCm: measure(formData.get("heightCm"), 40, 220),
     comment: text(formData.get("comment")),
     objectives: text(formData.get("objectives")),
     authorName: ctx.name,
     published: formData.get("publish") === "1" && Object.keys(scores).length > 0,
   };
+  // Peso y talla: una toma por trimestre. Un campo vacío no borra lo ya medido en otro programa.
+  const weightKg = measure(formData.get("weightKg"), 2, 150);
+  const heightCm = measure(formData.get("heightCm"), 40, 220);
+  if (weightKg != null || heightCm != null) {
+    const values = { ...(weightKg != null ? { weightKg } : {}), ...(heightCm != null ? { heightCm } : {}) };
+    await prisma.measurement.upsert({ where: { clientId_period: { clientId, period } }, update: values, create: { clientId, period, ...values } });
+  }
   await prisma.evaluation.upsert({
     where: { clientId_program_period: { clientId, program: program as Program, period } },
     update: data,

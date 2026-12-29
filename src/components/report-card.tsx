@@ -19,13 +19,36 @@ async function attendanceOf(clientId: string, program: Program, period: string) 
   return { present, counted, excused: list.length - counted, pct: counted ? Math.round((present / counted) * 100) : null };
 }
 
-function Measure({ label, unit, now, before }: { label: string; unit: string; now: number | null; before: number | null }) {
-  const diff = now != null && before != null ? Math.round((now - before) * 10) / 10 : null;
+type Take = { period: string; weightKg: number | null; heightCm: number | null };
+
+// Avance por trimestre: una barra por cada toma y cuánto creció frente a la anterior
+function Growth({ label, unit, field, quarters, takes }: { label: string; unit: string; field: "weightKg" | "heightCm"; quarters: string[]; takes: Take[] }) {
+  const values = quarters.map((q) => takes.find((t) => t.period === q)?.[field] ?? null);
+  const max = Math.max(0, ...values.map((v) => v ?? 0));
+  const first = values.find((v) => v != null) ?? null;
+  const last = [...values].reverse().find((v) => v != null) ?? null;
+  const n = (v: number) => (Math.round(v * 10) / 10).toLocaleString("es-CO");
+  const sign = (v: number) => (v > 0 ? "+" : "") + n(v);
   return (
-    <div className="carne-measure">
-      <small>{label}</small>
-      <b>{now != null ? `${now.toLocaleString("es-CO")} ${unit}` : "—"}</b>
-      {diff != null && <span>{diff > 0 ? "↑ +" : diff < 0 ? "↓ " : "= "}{diff.toLocaleString("es-CO")} {unit}</span>}
+    <div className="carne-chart">
+      <div className="carne-chart-head">
+        <b>{label}</b>
+        {values.filter((v) => v != null).length > 1 && <span>{sign(last! - first!)} {unit} en el periodo</span>}
+      </div>
+      <div className="carne-cols">
+        {quarters.map((q, i) => {
+          const v = values[i];
+          const before = values.slice(0, i).reverse().find((x) => x != null);
+          return (
+            <div key={q} className="carne-col">
+              <span className="carne-diff">{v != null && before != null ? sign(v - before) : "\u00a0"}</span>
+              <b>{v != null ? `${n(v)} ${unit}` : "—"}</b>
+              <div className="carne-col-track">{v != null && <div style={{ height: `${(v / max) * 100}%` }} />}</div>
+              <small>{periodLabel(q).replace(" – 20", " ")}</small>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -49,14 +72,10 @@ export async function ReportCard({ evaluationId }: { evaluationId: string }) {
   const attendance = await attendanceOf(ev.clientId, ev.program, ev.period);
   const prevAttendance = await attendanceOf(ev.clientId, ev.program, previousPeriod(ev.period));
   const attDiff = attendance.pct != null && prevAttendance.pct != null ? attendance.pct - prevAttendance.pct : null;
-  // Mediciones publicadas hasta este trimestre, para ver la evolución
-  const growth = await prisma.evaluation.findMany({
-    where: { clientId: ev.clientId, program: ev.program, period: { lte: ev.period }, OR: [{ published: true }, { id: ev.id }], AND: [{ OR: [{ weightKg: { not: null } }, { heightCm: { not: null } }] }] },
-    orderBy: { period: "desc" },
-    take: 4,
-    select: { period: true, weightKg: true, heightCm: true },
-  });
-  const earlierWith = (k: "weightKg" | "heightCm") => growth.find((g) => g.period < ev.period && g[k] != null)?.[k] ?? null;
+  // Las últimas cuatro tomas trimestrales, hasta la de este carné
+  const quarters = [ev.period];
+  while (quarters.length < 4) quarters.unshift(previousPeriod(quarters[0]));
+  const takes = await prisma.measurement.findMany({ where: { clientId: ev.clientId, period: { in: quarters } } });
 
   return (
     <article className="carne">
@@ -146,21 +165,11 @@ export async function ReportCard({ evaluationId }: { evaluationId: string }) {
           )}
         </section>
         <section className="carne-growth">
-          <strong>📏 Peso y talla</strong>
+          <strong>📏 Crecimiento por trimestre</strong>
           <div className="carne-measures">
-            <Measure label="Peso" unit="kg" now={ev.weightKg} before={earlierWith("weightKg")} />
-            <Measure label="Talla" unit="cm" now={ev.heightCm} before={earlierWith("heightCm")} />
+            <Growth label="Talla" unit="cm" field="heightCm" quarters={quarters} takes={takes} />
+            <Growth label="Peso" unit="kg" field="weightKg" quarters={quarters} takes={takes} />
           </div>
-          {growth.length > 1 && (
-            <table>
-              <thead><tr><th>Trimestre</th><th>Peso (kg)</th><th>Talla (cm)</th></tr></thead>
-              <tbody>
-                {[...growth].reverse().map((g) => (
-                  <tr key={g.period}><td>{periodLabel(g.period)}</td><td>{g.weightKg?.toLocaleString("es-CO") ?? "—"}</td><td>{g.heightCm?.toLocaleString("es-CO") ?? "—"}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
         </section>
       </div>
 

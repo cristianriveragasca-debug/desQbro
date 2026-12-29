@@ -325,11 +325,15 @@ a {
 .carne-bar { height: 10px; background: #d9dce3; border-radius: 999px; overflow: hidden; margin: 4px 0 6px; }
 .carne-bar div { height: 100%; background: #5aa832; }
 .carne-measures { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-.carne-measure { flex: 1 1 120px; background: #fff; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; }
-.carne-measure b { font-size: 1.4rem; }
-.carne-measure span { font-size: .75rem; color: #475569; }
-.carne-growth table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .75rem; text-align: center; }
-.carne-growth th, .carne-growth td { border-top: 1px solid #d6deea; padding: 3px; }
+.carne-chart { flex: 1 1 220px; background: #fff; border-radius: 10px; padding: 8px; }
+.carne-chart-head { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.carne-chart-head span { font-size: .72rem; color: #2e8b22; font-weight: 700; }
+.carne-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; text-align: center; }
+.carne-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.carne-col b { font-size: .72rem; white-space: nowrap; }
+.carne-diff { font-size: .68rem; color: #2e8b22; font-weight: 700; }
+.carne-col-track { width: 70%; height: 56px; background: #eef1f6; border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+.carne-col-track div { width: 100%; background: #1565c0; }
 @container (max-width: 760px) {
   .carne-extra { grid-template-columns: minmax(0, 1fr); }
   .carne-header { grid-template-columns: auto 1fr; }

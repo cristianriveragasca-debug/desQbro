@@ -22,6 +22,7 @@ export default async function EvaluatePage({ params, searchParams }: { params: P
   if (!enrolled) redirect("/formador/evaluaciones");
   const ev = await prisma.evaluation.findUnique({ where: { clientId_program_period: { clientId, program: t.program as Program, period } } });
   const scores = parseScores(ev?.scores);
+  const measure = await prisma.measurement.findUnique({ where: { clientId_period: { clientId, period } } });
 
   return (
     <div>
@@ -31,7 +32,7 @@ export default async function EvaluatePage({ params, searchParams }: { params: P
         <p style={{ color: "#64748b", marginTop: 0 }}>{t.name} · {periodLabel(period)} · {ev?.published ? "Publicado a la familia" : "Sin publicar"}</p>
         {saved && <div style={{ background: "#dcfce7", color: "#166534", padding: "0.6rem 0.9rem", borderRadius: 10, marginBottom: 10, fontWeight: 600 }}>✓ Evaluación guardada.</div>}
 
-        <form action={saveEvaluation} key={`${period}-${ev?.id}`} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <form action={saveEvaluation} key={`${period}-${ev?.id}-${measure?.updatedAt.getTime()}`} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <input type="hidden" name="clientId" value={clientId} />
           <input type="hidden" name="program" value={t.program} />
           <input type="hidden" name="period" value={period} />
@@ -50,11 +51,12 @@ export default async function EvaluatePage({ params, searchParams }: { params: P
             </section>
           ))}
           <section style={box}>
-            <strong style={{ color: "#3d0f30" }}>📏 Peso y talla</strong>
+            <strong style={{ color: "#3d0f30" }}>📏 Peso y talla · toma de {periodLabel(period)}</strong>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
-              <label style={lbl}>Peso (kg)<input name="weightKg" type="number" step="0.1" min={2} max={150} defaultValue={ev?.weightKg ?? ""} style={inp} /></label>
-              <label style={lbl}>Talla (cm)<input name="heightCm" type="number" step="0.1" min={40} max={220} defaultValue={ev?.heightCm ?? ""} style={inp} /></label>
+              <label style={lbl}>Peso (kg)<input name="weightKg" type="number" step="0.1" min={2} max={150} defaultValue={measure?.weightKg ?? ""} style={inp} /></label>
+              <label style={lbl}>Talla (cm)<input name="heightCm" type="number" step="0.1" min={40} max={220} defaultValue={measure?.heightCm ?? ""} style={inp} /></label>
             </div>
+            <small style={{ color: "#64748b" }}>Una sola toma por trimestre: vale para todos los programas del niño.</small>
             <small style={{ color: "#64748b" }}>La asistencia del trimestre se calcula sola con lo que registras en cada clase.</small>
           </section>
           <section style={box}>
