@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrujulaChildView } from "@/components/brujula-child-view";
+import { ProgressCards } from "@/components/report-card";
 
 export default async function Page({ params }: { params: Promise<{ clientId: string }> }) {
   const { clientId } = await params;
@@ -9,6 +10,7 @@ export default async function Page({ params }: { params: Promise<{ clientId: str
         ← Inicio
       </Link>
       <h1 style={{ margin: "8px 0 0", color: "#3d0f30" }}>Mi progreso</h1>
+      <ProgressCards clientId={clientId} />
       <BrujulaChildView clientId={clientId} only="progreso" />
     </div>
   );

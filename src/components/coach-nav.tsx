@@ -10,7 +10,7 @@ const ITEMS: { href: string; label: string; icon: string; enabled: boolean }[] =
   { href: "/formador/asistencia", label: "Asistencia y sesión", icon: "✅", enabled: true },
   { href: "/formador/planificacion", label: "Planificación", icon: "📅", enabled: true },
   { href: "/formador/partidos", label: "Partidos", icon: "⚽", enabled: true },
-  { href: "#", label: "Evaluaciones", icon: "📊", enabled: false },
+  { href: "/formador/evaluaciones", label: "Evaluaciones", icon: "📊", enabled: true },
   { href: "#", label: "Reportes", icon: "📄", enabled: false },
   { href: "#", label: "Comunidad", icon: "🤝", enabled: false },
 ];
