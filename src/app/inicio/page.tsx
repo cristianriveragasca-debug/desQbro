@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   title: TITULO,
   description: DESCRIPCION,
   alternates: { canonical: "/" },
+  // Verificación de Google Search Console: no quitar, se perdería el acceso.
+  verification: { google: "jGthdawO7GbsElRUr0Fw_Z3sRGeJedGNVYN8tT5OheY" },
   openGraph: { title: TITULO, description: DESCRIPCION, url: "/", siteName: "desQbro", locale: "es_CO", type: "website", images: [{ url: "/web/compartir.jpg", width: 1200, height: 630 }] },
 };
 
