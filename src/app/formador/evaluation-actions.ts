@@ -9,6 +9,11 @@ import type { Program } from "@/generated/prisma/client";
 
 const text = (v: FormDataEntryValue | null) => String(v ?? "").trim().slice(0, 1500) || null;
 
+const measure = (v: FormDataEntryValue | null, min: number, max: number) => {
+  const n = parseFloat(String(v ?? "").replace(",", "."));
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10) / 10 : null;
+};
+
 export async function saveEvaluation(formData: FormData) {
   const ctx = await getCoachContext();
   const clientId = String(formData.get("clientId") ?? "");
@@ -28,6 +33,8 @@ export async function saveEvaluation(formData: FormData) {
   }
   const data = {
     scores: JSON.stringify(scores),
+    weightKg: measure(formData.get("weightKg"), 2, 150),
+    heightCm: measure(formData.get("heightCm"), 40, 220),
     comment: text(formData.get("comment")),
     objectives: text(formData.get("objectives")),
     authorName: ctx.name,

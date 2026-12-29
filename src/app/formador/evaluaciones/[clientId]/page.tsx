@@ -50,6 +50,14 @@ export default async function EvaluatePage({ params, searchParams }: { params: P
             </section>
           ))}
           <section style={box}>
+            <strong style={{ color: "#3d0f30" }}>📏 Peso y talla</strong>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
+              <label style={lbl}>Peso (kg)<input name="weightKg" type="number" step="0.1" min={2} max={150} defaultValue={ev?.weightKg ?? ""} style={inp} /></label>
+              <label style={lbl}>Talla (cm)<input name="heightCm" type="number" step="0.1" min={40} max={220} defaultValue={ev?.heightCm ?? ""} style={inp} /></label>
+            </div>
+            <small style={{ color: "#64748b" }}>La asistencia del trimestre se calcula sola con lo que registras en cada clase.</small>
+          </section>
+          <section style={box}>
             <label style={lbl}>Comentario para la familia
               <textarea name="comment" rows={4} maxLength={600} defaultValue={ev?.comment ?? ""} style={inp} placeholder="Ej: Ha mostrado un gran compromiso y mejora en..." />
             </label>

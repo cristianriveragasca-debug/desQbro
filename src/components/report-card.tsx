@@ -1,10 +1,33 @@
 import { prisma } from "@/lib/prisma";
-import { areaRatio, levelName, overallRatio, parseScores, periodLabel, previousPeriod, TEMPLATES } from "@/lib/evaluation";
+import type { Program } from "@/generated/prisma/client";
+import { areaRatio, levelName, overallRatio, parseScores, periodLabel, periodRange, previousPeriod, TEMPLATES } from "@/lib/evaluation";
 
 function age(birth: Date) {
   const now = new Date();
   const months = (now.getFullYear() - birth.getFullYear()) * 12 + now.getMonth() - birth.getMonth() - (now.getDate() < birth.getDate() ? 1 : 0);
   return months < 24 ? `${months} meses` : `${Math.floor(months / 12)} años`;
+}
+
+// Asistencia del trimestre en las clases del programa (las faltas con excusa no restan)
+async function attendanceOf(clientId: string, program: Program, period: string) {
+  const list = await prisma.attendance.findMany({
+    where: { clientId, classSession: { date: periodRange(period), classGroup: { program } } },
+    select: { status: true },
+  });
+  const present = list.filter((a) => a.status === "PRESENTE").length;
+  const counted = present + list.filter((a) => a.status === "AUSENTE").length;
+  return { present, counted, excused: list.length - counted, pct: counted ? Math.round((present / counted) * 100) : null };
+}
+
+function Measure({ label, unit, now, before }: { label: string; unit: string; now: number | null; before: number | null }) {
+  const diff = now != null && before != null ? Math.round((now - before) * 10) / 10 : null;
+  return (
+    <div className="carne-measure">
+      <small>{label}</small>
+      <b>{now != null ? `${now.toLocaleString("es-CO")} ${unit}` : "—"}</b>
+      {diff != null && <span>{diff > 0 ? "↑ +" : diff < 0 ? "↓ " : "= "}{diff.toLocaleString("es-CO")} {unit}</span>}
+    </div>
+  );
 }
 
 export async function ReportCard({ evaluationId }: { evaluationId: string }) {
@@ -23,6 +46,17 @@ export async function ReportCard({ evaluationId }: { evaluationId: string }) {
   const category = ev.client.enrollments.find((e) => e.classGroup.program === ev.program)?.classGroup.category;
   const objectives = (ev.objectives ?? "").split("\n").map((o) => o.trim()).filter(Boolean);
   const first = ev.client.fullName.split(/\s+/)[0];
+  const attendance = await attendanceOf(ev.clientId, ev.program, ev.period);
+  const prevAttendance = await attendanceOf(ev.clientId, ev.program, previousPeriod(ev.period));
+  const attDiff = attendance.pct != null && prevAttendance.pct != null ? attendance.pct - prevAttendance.pct : null;
+  // Mediciones publicadas hasta este trimestre, para ver la evolución
+  const growth = await prisma.evaluation.findMany({
+    where: { clientId: ev.clientId, program: ev.program, period: { lte: ev.period }, OR: [{ published: true }, { id: ev.id }], AND: [{ OR: [{ weightKg: { not: null } }, { heightCm: { not: null } }] }] },
+    orderBy: { period: "desc" },
+    take: 4,
+    select: { period: true, weightKg: true, heightCm: true },
+  });
+  const earlierWith = (k: "weightKg" | "heightCm") => growth.find((g) => g.period < ev.period && g[k] != null)?.[k] ?? null;
 
   return (
     <article className="carne">
@@ -91,6 +125,43 @@ export async function ReportCard({ evaluationId }: { evaluationId: string }) {
             );
           })}
         </div>
+      </div>
+
+      <div className="carne-extra">
+        <section className="carne-attendance">
+          <strong>📅 Asistencia del trimestre</strong>
+          {attendance.pct == null ? (
+            <p>Sin clases registradas en este trimestre.</p>
+          ) : (
+            <>
+              <div className="carne-big">
+                {attendance.pct}%
+                {attDiff != null && <span>{attDiff >= 0 ? "↑ +" : "↓ "}{attDiff}%</span>}
+              </div>
+              <div className="carne-bar"><div style={{ width: `${attendance.pct}%` }} /></div>
+              <small>
+                Asistió a {attendance.present} de {attendance.counted} clases{attendance.excused ? ` · ${attendance.excused} con excusa` : ""}
+              </small>
+            </>
+          )}
+        </section>
+        <section className="carne-growth">
+          <strong>📏 Peso y talla</strong>
+          <div className="carne-measures">
+            <Measure label="Peso" unit="kg" now={ev.weightKg} before={earlierWith("weightKg")} />
+            <Measure label="Talla" unit="cm" now={ev.heightCm} before={earlierWith("heightCm")} />
+          </div>
+          {growth.length > 1 && (
+            <table>
+              <thead><tr><th>Trimestre</th><th>Peso (kg)</th><th>Talla (cm)</th></tr></thead>
+              <tbody>
+                {[...growth].reverse().map((g) => (
+                  <tr key={g.period}><td>{periodLabel(g.period)}</td><td>{g.weightKg?.toLocaleString("es-CO") ?? "—"}</td><td>{g.heightCm?.toLocaleString("es-CO") ?? "—"}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
       </div>
 
       <div className="carne-bottom">

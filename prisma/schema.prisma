@@ -531,6 +531,8 @@ model Evaluation {
   program    Program
   period     String
   scores     String
+  weightKg   Float?
+  heightCm   Float?
   comment    String?
   objectives String?
   authorName String

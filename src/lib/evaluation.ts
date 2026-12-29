@@ -72,3 +72,9 @@ export function previousPeriod(p: string) {
 
 export const periodLabel = (p: string) => p.replace(/(\d+)-(Q\d)/, "$2 – $1");
 export const isPeriod = (p: string | undefined): p is string => !!p && /^\d{4}-Q[1-4]$/.test(p);
+
+// Primer día del trimestre y primer día del siguiente
+export function periodRange(p: string) {
+  const [y, q] = p.split("-Q").map(Number);
+  return { gte: new Date(Date.UTC(y, (q - 1) * 3, 1)), lt: new Date(Date.UTC(y, q * 3, 1)) };
+}
