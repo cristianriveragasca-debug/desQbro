@@ -1,0 +1,1 @@
+ALTER TABLE "SessionPlan" ADD COLUMN "fisico" TEXT, ADD COLUMN "tecnica" TEXT, ADD COLUMN "tactica" TEXT, ADD COLUMN "teorica" TEXT, ADD COLUMN "warmupGraphic" TEXT, ADD COLUMN "mainGraphic" TEXT, ADD COLUMN "cooldownGraphic" TEXT;

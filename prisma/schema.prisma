@@ -455,6 +455,13 @@ model SessionPlan {
   cooldown     String?
   cooldownMin  Int?
   observations String?
+  fisico       String?
+  tecnica      String?
+  tactica      String?
+  teorica      String?
+  warmupGraphic   String?
+  mainGraphic     String?
+  cooldownGraphic String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 

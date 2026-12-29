@@ -249,3 +249,26 @@ a {
   .stat-table th, .stat-table td { padding: 2px 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .match-layout > * { min-width: 0; }
 }
+
+/* Plan semanal y ficha de sesión */
+.week-table { width: 100%; min-width: 820px; table-layout: fixed; border-collapse: collapse; background: #fff; font-size: 0.8rem; }
+.week-table caption { font-weight: 800; border: 2px solid #1e293b; border-bottom: none; padding: 6px; background: #5B1542; color: #fff; }
+.week-table th, .week-table td { border: 1px solid #1e293b; padding: 0; vertical-align: top; }
+.week-table th { padding: 6px 4px; background: #f8fafc; }
+.week-table textarea { display: block; width: 100%; box-sizing: border-box; border: none; padding: 5px; font: inherit; resize: vertical; }
+.sheet-title { text-align: center; font-weight: 800; font-size: 0.85rem; padding: 4px; background: #f1f5f9; border-bottom: 2px solid #1e293b; }
+.sheet-text { width: 100%; box-sizing: border-box; border: none; padding: 0.6rem; font: inherit; font-size: 0.88rem; resize: vertical; }
+.drill-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 110px; border-bottom: 2px solid #1e293b; }
+.drill-grid > * { border-right: 1px solid #1e293b; min-width: 0; }
+.drill-grid > *:last-child { border-right: none; }
+.drill-head { text-align: center; font-weight: 700; font-size: 0.75rem; padding: 3px; border-bottom: 1px solid #1e293b; }
+@media (max-width: 899px) {
+  .drill-grid { grid-template-columns: minmax(0, 1fr); }
+  .drill-grid > * { border-right: none; border-bottom: 1px solid #1e293b; }
+  .drill-grid > *:last-child { border-bottom: none; }
+}
+@media print {
+  .week-table { min-width: 0; font-size: 0.68rem; }
+  .drill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 80px; break-inside: avoid; }
+  .sheet, .week-table { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

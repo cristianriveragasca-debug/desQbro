@@ -52,6 +52,41 @@ const num = (v: FormDataEntryValue | null) => {
   return Number.isFinite(n) && n >= 0 ? n : null;
 };
 
+const graphic = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "");
+  if (!s || s.length > 30000) return null;
+  try {
+    return Array.isArray(JSON.parse(s)) ? s : null;
+  } catch {
+    return null;
+  }
+};
+
+export async function saveWeekPlan(formData: FormData) {
+  const ctx = await getCoachContext();
+  const groupId = String(formData.get("classGroupId") ?? "");
+  if (!groupId || !(await canAccessGroup(ctx, groupId))) redirect("/formador/planificacion");
+  const days = formData.getAll("day").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 7);
+  for (const day of days) {
+    const date = new Date(`${day}T00:00:00`);
+    const data = {
+      fisico: text(formData.get(`fisico_${day}`)),
+      tecnica: text(formData.get(`tecnica_${day}`)),
+      tactica: text(formData.get(`tactica_${day}`)),
+      teorica: text(formData.get(`teorica_${day}`)),
+    };
+    const where = { classGroupId_date: { classGroupId: groupId, date } };
+    if (Object.values(data).some(Boolean)) {
+      await prisma.sessionPlan.upsert({ where, update: data, create: { classGroupId: groupId, date, ...data } });
+    } else {
+      await prisma.sessionPlan.updateMany({ where: { classGroupId: groupId, date }, data });
+    }
+  }
+  const week = parseInt(String(formData.get("semana") ?? "0"), 10) || 0;
+  revalidatePath("/formador/planificacion");
+  redirect(`/formador/planificacion?grupo=${groupId}&semana=${week}&saved=1`);
+}
+
 export async function saveSessionPlan(formData: FormData) {
   const ctx = await getCoachContext();
   const groupId = String(formData.get("classGroupId") ?? "");
@@ -69,6 +104,9 @@ export async function saveSessionPlan(formData: FormData) {
     cooldown: text(formData.get("cooldown")),
     cooldownMin: num(formData.get("cooldownMin")),
     observations: text(formData.get("observations")),
+    warmupGraphic: graphic(formData.get("warmupGraphic")),
+    mainGraphic: graphic(formData.get("mainGraphic")),
+    cooldownGraphic: graphic(formData.get("cooldownGraphic")),
   };
   await prisma.sessionPlan.upsert({
     where: { classGroupId_date: { classGroupId: groupId, date } },
