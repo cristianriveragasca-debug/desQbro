@@ -1,0 +1,65 @@
+.ini { --ciruela: #5b1542; --amarillo: #ffce00; --lima: #c1f600; --hueso: #f7f7f7; color-scheme: light; background: #fff; color: var(--ciruela); font-family: var(--f-textos), sans-serif; font-weight: 500; font-size: 1.1rem; line-height: 1.5; }
+.ini h1, .ini h2, .ini h3 { font-family: var(--f-titulos), sans-serif; font-weight: 800; text-transform: uppercase; line-height: 0.98; text-wrap: balance; }
+.ini h2 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
+.ini a:focus-visible { outline: 3px solid var(--ciruela); outline-offset: 3px; }
+.ini-barra { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 14px 24px; }
+.ini-logo { width: 138px; height: auto; }
+.ini-ingresar { font-weight: 800; font-size: 1rem; padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; }
+
+.ini-hero { background: var(--amarillo); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; padding: 0 max(24px, calc((100% - 1132px) / 2)); overflow: hidden; }
+.ini-hero-texto { align-self: center; padding: 56px 0; }
+.ini h1 { font-size: clamp(3rem, 6.4vw, 5.4rem); line-height: 1.08; }
+.ini-hero-texto p { font-size: 1.35rem; margin: 18px 0 28px; }
+.ini-boton { display: inline-block; background: var(--ciruela); color: #fff; font-weight: 800; font-size: 1.15rem; padding: 16px 28px; border-radius: 999px; text-align: center; }
+.ini-boton:hover { background: #43102f; }
+.ini-ninos { position: relative; height: 500px; }
+.ini-ninos img { position: absolute; height: auto; }
+.ini-ninos img { max-width: none; }
+.ini-nino-aqua { width: 58%; right: -5%; bottom: -8%; }
+.ini-nino-guipas { width: 46%; left: 0; top: 5%; }
+.ini-nino-bebe { width: 58%; left: 24%; bottom: -14%; }
+
+.ini-seccion { max-width: 1180px; margin: 0 auto; padding: 72px 24px; }
+.ini-programas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 30px; }
+.ini-programa { border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
+.ini-bebes { background: #5bbce8; }
+.ini-aqua { background: #1c6fa8; color: #fff; }
+.ini-guipas { background: var(--lima); }
+.ini-foto { position: relative; aspect-ratio: 1; }
+.ini-foto img, .ini-familia figure img { object-fit: cover; }
+.ini-programa-texto { padding: 22px 24px 26px; display: flex; flex-direction: column; flex: 1; }
+.ini-edad { font-weight: 800; font-size: 1.25rem; }
+.ini h3 { font-size: 2.9rem; margin: 2px 0 4px; }
+.ini-que { font-weight: 800; }
+.ini-programa-texto a { margin-top: auto; padding: 18px 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+
+.ini-familia { background: var(--ciruela); color: #fff; padding: 72px max(24px, calc((100% - 1132px) / 2)); }
+.ini-familia h2 { color: var(--amarillo); }
+.ini-familia-texto p { font-size: 1.2rem; margin-top: 14px; max-width: 38em; }
+.ini-familia-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 30px; }
+.ini-familia figure { position: relative; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; }
+.ini-familia figcaption { position: absolute; left: 16px; bottom: 16px; background: var(--amarillo); color: var(--ciruela); font-weight: 800; padding: 6px 18px; border-radius: 999px; }
+
+.ini-preguntas dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 48px; margin-top: 30px; }
+.ini-preguntas dt { font-weight: 800; font-size: 1.25rem; }
+.ini-preguntas dd { margin-top: 4px; }
+
+.ini-cierre { background: var(--amarillo); text-align: center; padding: 64px 24px; }
+.ini-cierre p { font-size: 1.25rem; margin: 10px 0 26px; }
+.ini-cierre-botones { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.ini-boton-linea { background: transparent; color: var(--ciruela); box-shadow: inset 0 0 0 3px var(--ciruela); }
+.ini-boton-linea:hover { background: #fff; }
+.ini-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; max-width: 1180px; margin: 0 auto; padding: 22px 24px; font-size: 1rem; }
+.ini-pie nav { display: flex; gap: 24px; }
+.ini-pie a { padding: 10px 0; }
+.ini-pie a:hover { text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .ini-hero { grid-template-columns: minmax(0, 1fr); }
+  .ini-hero-texto { padding: 36px 0 10px; }
+  .ini-hero-texto .ini-boton { display: block; padding: 16px 12px; }
+  .ini-ninos { height: 300px; max-width: 420px; width: 100%; margin: 0 auto; }
+  .ini-seccion, .ini-familia { padding-top: 52px; padding-bottom: 52px; }
+  .ini-programas, .ini-familia-fotos, .ini-preguntas dl { grid-template-columns: minmax(0, 1fr); }
+  .ini-cierre .ini-boton { width: 100%; }
+}

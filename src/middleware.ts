@@ -1,10 +1,12 @@
 import NextAuth from "next-auth";
 import { authConfig } from "@/lib/auth.config";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 const { auth } = NextAuth(authConfig);
 
-export default auth((req) => {
+const PORTADA = "x-portada-publica";
+
+const conSesion = auth((req) => {
   const isLoggedIn = !!req.auth;
   const role = (req.auth?.user as { role?: string } | undefined)?.role;
   const isParent = role === "PARENT";
@@ -19,7 +21,11 @@ export default auth((req) => {
 
   if (isApiAuth || isPublicArea) return NextResponse.next();
 
+  // Página pública: vive en /inicio, pero siempre se ve en "/" (una sola dirección para Google)
+  if (path === "/inicio") return NextResponse.redirect(new URL("/", req.nextUrl.origin));
+
   if (!isLoggedIn) {
+    if (path === "/") return new NextResponse(null, { headers: { [PORTADA]: "1" } });
     if (isParentArea && !isParentLogin) {
       return NextResponse.redirect(new URL("/brujula/login", req.nextUrl.origin));
     }
@@ -48,6 +54,13 @@ export default auth((req) => {
   }
   return NextResponse.next();
 });
+
+// La portada se reescribe aquí afuera: dentro de auth(), req.nextUrl usa AUTH_URL en vez del dominio real
+// y Next trataría la reescritura como un sitio externo.
+export default async function middleware(req: NextRequest, event: NextFetchEvent) {
+  const res = await (conSesion as unknown as (r: NextRequest, e: NextFetchEvent) => Promise<Response>)(req, event);
+  return res?.headers.has(PORTADA) ? NextResponse.rewrite(new URL("/inicio", req.url)) : res;
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
