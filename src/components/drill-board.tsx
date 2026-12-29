@@ -136,20 +136,23 @@ export function DrillBoard({ name, initial }: { name: string; initial?: string |
     <div>
       <input type="hidden" name={name} value={saved.length ? JSON.stringify(saved) : ""} />
       <div className="no-print" style={{ marginBottom: 6, display: "flex", flexDirection: "column", gap: 4 }}>
-        {GROUPS.map((g) => (
-          <div key={g.title} style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
-            <span style={{ fontSize: "0.65rem", color: "#64748b", width: 62, fontWeight: 700 }}>{g.title}</span>
-            {g.tools.map(([k, text]) => (
-              <button key={k} type="button" onClick={() => setTool(k)} style={{ ...btn, ...(tool === k ? { background: "#5B1542", color: "#fff", borderColor: "#5B1542" } : {}) }}>{text}</button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
+          <select value={tool} onChange={(e) => setTool(e.target.value)} aria-label="Herramienta" style={{ ...btn, background: "#5B1542", color: "#fff", borderColor: "#5B1542", fontSize: "0.85rem", flex: "1 1 160px" }}>
+            {GROUPS.map((g) => (
+              <optgroup key={g.title} label={g.title} style={{ background: "#fff", color: "#3d0f30" }}>
+                {g.tools.map(([k, text]) => <option key={k} value={k} style={{ background: "#fff", color: "#3d0f30" }}>{text}</option>)}
+              </optgroup>
             ))}
-          </div>
-        ))}
+          </select>
+          <button type="button" style={btn} onClick={() => setTool("drag")}>✋ Mover</button>
+          <button type="button" style={btn} onClick={() => setTool("erase")}>🧽 Borrar</button>
+          <button type="button" style={btn} disabled={!history.length} onClick={() => { setItems(history[history.length - 1]); setHistory(history.slice(0, -1)); }}>↩ Deshacer</button>
+        </div>
         {tool === "text" && (
           <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={30} placeholder="Escribe el texto y toca la cancha" style={{ ...btn, cursor: "text", fontWeight: 400 }} />
         )}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
-          <span style={{ fontSize: "0.65rem", color: "#64748b", width: 62, fontWeight: 700 }}>Cantidad</span>
-          <select value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Cantidad de jugadores" style={btn}>
+                    <select value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Cantidad de jugadores" style={btn}>
             {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
           <button type="button" style={btn} onClick={() => addMany("player")}>+ Jugadores</button>
@@ -157,7 +160,6 @@ export function DrillBoard({ name, initial }: { name: string; initial?: string |
           <select value={field} onChange={(e) => setField(e.target.value)} aria-label="Tipo de cancha" style={btn}>
             {FIELDS.map(([k, text]) => <option key={k} value={k}>{text}</option>)}
           </select>
-          <button type="button" style={btn} disabled={!history.length} onClick={() => { setItems(history[history.length - 1]); setHistory(history.slice(0, -1)); }}>↩ Deshacer</button>
           <button type="button" style={btn} disabled={!items.length} onClick={() => commit([])}>🗑 Limpiar</button>
         </div>
       </div>
