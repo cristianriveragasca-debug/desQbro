@@ -513,3 +513,12 @@ model MatchEvent {
   outClientId String?
   createdAt   DateTime       @default(now())
 }
+
+model WeekNote {
+  id           String   @id @default(cuid())
+  key          String
+  monday       DateTime
+  observations String?
+
+  @@unique([key, monday])
+}

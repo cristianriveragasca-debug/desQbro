@@ -32,7 +32,7 @@ export default async function PlanSessionPage({ params, searchParams }: { params
   return (
     <div>
       <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-        <Link href={`/formador/planificacion?grupo=${groupId}`} style={{ color: "#5B1542", fontSize: "0.85rem", fontWeight: 600 }}>← Plan semanal</Link>
+        <Link href={`/formador/planificacion?cat=${encodeURIComponent(group.category?.trim() || group.name)}`} style={{ color: "#5B1542", fontSize: "0.85rem", fontWeight: 600 }}>← Plan semanal</Link>
         <PrintButton label="🖨 Imprimir ficha" />
       </div>
       {saved && <div className="no-print" style={{ background: "#dcfce7", color: "#166534", padding: "0.6rem 0.9rem", borderRadius: 10, marginBottom: 10, fontWeight: 600 }}>✓ Ficha guardada.</div>}

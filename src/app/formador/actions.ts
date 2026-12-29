@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { canAccessGroup, getCoachContext } from "@/lib/coach";
+import { canAccessGroup, getCoachContext, groupsWhere } from "@/lib/coach";
 
 function status(v: FormDataEntryValue | null): "PRESENTE" | "AUSENTE" | "JUSTIFICADO" {
   return v === "AUSENTE" || v === "JUSTIFICADO" ? v : "PRESENTE";
@@ -64,27 +64,38 @@ const graphic = (v: FormDataEntryValue | null) => {
 
 export async function saveWeekPlan(formData: FormData) {
   const ctx = await getCoachContext();
-  const groupId = String(formData.get("classGroupId") ?? "");
-  if (!groupId || !(await canAccessGroup(ctx, groupId))) redirect("/formador/planificacion");
+  const cat = String(formData.get("cat") ?? "");
+  const mondayStr = String(formData.get("monday") ?? "");
+  const groups = await prisma.classGroup.findMany({ where: groupsWhere(ctx), select: { id: true, name: true, category: true } });
+  const ids = new Set(groups.filter((g) => (g.category?.trim() || g.name) === cat).map((g) => g.id));
+  if (!ids.size || !/^\d{4}-\d{2}-\d{2}$/.test(mondayStr)) redirect("/formador/planificacion");
+
   const days = formData.getAll("day").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 7);
   for (const day of days) {
+    const groupId = String(formData.get(`group_${day}`) ?? "");
+    if (!ids.has(groupId)) continue;
     const date = new Date(`${day}T00:00:00`);
     const data = {
+      objective: text(formData.get(`objective_${day}`)),
       fisico: text(formData.get(`fisico_${day}`)),
       tecnica: text(formData.get(`tecnica_${day}`)),
       tactica: text(formData.get(`tactica_${day}`)),
       teorica: text(formData.get(`teorica_${day}`)),
     };
-    const where = { classGroupId_date: { classGroupId: groupId, date } };
     if (Object.values(data).some(Boolean)) {
-      await prisma.sessionPlan.upsert({ where, update: data, create: { classGroupId: groupId, date, ...data } });
+      await prisma.sessionPlan.upsert({ where: { classGroupId_date: { classGroupId: groupId, date } }, update: data, create: { classGroupId: groupId, date, ...data } });
     } else {
       await prisma.sessionPlan.updateMany({ where: { classGroupId: groupId, date }, data });
     }
   }
+
+  const monday = new Date(`${mondayStr}T00:00:00`);
+  const observations = text(formData.get("observations"));
+  await prisma.weekNote.upsert({ where: { key_monday: { key: cat, monday } }, update: { observations }, create: { key: cat, monday, observations } });
+
   const week = parseInt(String(formData.get("semana") ?? "0"), 10) || 0;
   revalidatePath("/formador/planificacion");
-  redirect(`/formador/planificacion?grupo=${groupId}&semana=${week}&saved=1`);
+  redirect(`/formador/planificacion?cat=${encodeURIComponent(cat)}&semana=${week}&saved=1`);
 }
 
 export async function saveSessionPlan(formData: FormData) {
